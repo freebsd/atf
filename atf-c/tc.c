@@ -534,10 +534,16 @@ done:
 }
 #else
 atf_error_t
-check_kmod(struct context* ctx, const char* kmod ATF_DEFS_ATTRIBUTE_UNUSED)
+api_not_implemented(struct context* ctx)
 {
     return api_not_implemented(ctx);
 }
+
+#define check_kmod(context, kmod)        \
+    do {                                 \
+        return api_not_implemented(ctx); \
+    } while (0);
+
 #endif
 
 struct prog_found_pair {
