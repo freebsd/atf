@@ -14,7 +14,7 @@ atf_require_kmod_basic_head()
 atf_require_kmod_basic_body()
 {
     # shellcheck disable=SC2329
-    kldstat() {
+    _atf_require_kmod() {
         true
     }
     atf_require_kmod "bogus"
@@ -30,7 +30,7 @@ atf_require_kmod_skip_head()
 atf_require_kmod_skip_body()
 {
     # shellcheck disable=SC2329
-    kldstat() {
+    _atf_require_kmod() {
         false
     }
     atf_expect_skip "Testcase should skip."
