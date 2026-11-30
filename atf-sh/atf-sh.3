@@ -42,6 +42,7 @@
 .Nm atf_get ,
 .Nm atf_get_srcdir ,
 .Nm atf_pass ,
+.Nm atf_require_feature ,
 .Nm atf_require_kmod ,
 .Nm atf_require_prog ,
 .Nm atf_set ,
@@ -88,6 +89,8 @@
 .Qq var_name
 .Nm atf_get_srcdir
 .Nm atf_pass
+.Nm atf_require_feature
+.Qq feature_name
 .Nm atf_require_kmod
 .Qq kmod_name
 .Nm atf_require_prog
@@ -205,6 +208,14 @@ function.
 It is interesting to note that this can be used inside
 .Nm atf_init_test_cases
 to silently include additional helper files from the source directory.
+.Ss Requiring kernel features
+Aside from the
+.Va require.features
+meta-data variable available in the header only, one can also check for
+additional kernel modules in the test case's body by using the
+.Nm atf_require_feature
+function, which takes the name of a single kernel module.
+If it is not found, the test case will be automatically skipped.
 .Ss Requiring kernel modules
 Aside from the
 .Va require.kmods

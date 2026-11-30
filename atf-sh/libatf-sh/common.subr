@@ -336,6 +336,30 @@ atf_pass()
 }
 
 #
+# atf_require_feature feature
+#
+atf_require_feature()
+{
+    local _feature="${1}"
+
+    if ! _atf_require_feature "${_feature}"; then
+        atf_skip "The required feature (${1}) is not present"
+    fi
+}
+
+#
+# atf_require_kmod kmod
+#
+atf_require_kmod()
+{
+    local _kmod="${1}"
+
+    if ! _atf_require_kmod "${_kmod}"; then
+        atf_skip "The required kmod (${1}) is not loaded"
+    fi
+}
+
+#
 # atf_require_prog prog
 #
 #   Checks that the given program name (either provided as an absolute
