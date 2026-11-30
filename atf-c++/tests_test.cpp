@@ -160,6 +160,10 @@ ATF_TEST_CASE_BODY(atf_tp_writer)
         expss << "descr: second test case\n";
         CHECK;
 
+        w.tc_meta_data("require.features", "foobar");
+        expss << "require.features: foobar\n";
+        CHECK;
+
         w.tc_meta_data("require.kmods", "/nonexistent");
         expss << "require.kmods: /nonexistent\n";
         CHECK;
