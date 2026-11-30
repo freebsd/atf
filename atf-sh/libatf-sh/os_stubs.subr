@@ -12,7 +12,9 @@ atf_require_kmod_supported()
 
 atf_require_kmod()
 {
-    _atf_error 128 "The current OS ($(uname -s)) does not support this atf_require_kmod."
+    _atf_error 128 "The current OS ($(uname -s)) does not support atf_require_kmod."
 }
 
 # END `os_stubs.subr`.
+
+# vim: syntax=sh:expandtab:shiftwidth=4:softtabstop=4
