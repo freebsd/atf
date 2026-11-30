@@ -37,6 +37,7 @@
 .Nm ATF_TEST_CASE_USE ,
 .Nm ATF_TEST_CASE_WITH_CLEANUP ,
 .Nm ATF_TEST_CASE_WITHOUT_HEAD ,
+.Nm atf::tc::require_feature ,
 .Nm atf::tc::require_kmod ,
 .Nm atf::tc::require_prog ,
 .Nm atf::utils::cat_file ,
@@ -86,6 +87,10 @@
 .Fn ATF_TEST_CASE_USE "name"
 .Fn ATF_TEST_CASE_WITH_CLEANUP "name"
 .Fn ATF_TEST_CASE_WITHOUT_HEAD "name"
+.Ft void
+.Fo atf::tc::require_feature
+.Fa "const std::string& os_feature"
+.Fc
 .Ft void
 .Fo atf::tc::require_kmod
 .Fa "const char *kmod"
@@ -286,15 +291,25 @@ It is possible to get the path to the test case's source directory from any
 of its three components by querying the
 .Sq srcdir
 configuration variable.
+.Ss Requiring OS features
+Aside from the
+.Va require.features
+meta-data variable available in the header only, one can also check for
+additional OS features in the test case's body by using the
+.Fn require_feature
+function, which takes the name of a single feature.
+If the required OS feature is not found, the test case will be skipped.
+This support is only available on
+.Fx .
 .Ss Requiring kernel modules
 Aside from the
 .Va require.kmods
 meta-data variable available in the header only, one can also check for
 additional kernel modules in the test case's body by using the
 .Fn require_kmod
-function, which takes the name of a single module.
-If it is not found, the test case will be automatically skipped.
-This feature is only available on
+function, which takes the name of a single kernel module.
+If the required kernel module is not found, the test case will skipped.
+This support is only available on
 .Fx .
 .Ss Requiring programs
 Aside from the
@@ -304,14 +319,14 @@ additional programs in the test case's body by using the
 .Fn require_prog
 function, which takes the base name or full path of a single binary.
 Relative paths are forbidden.
-If it is not found, the test case will be automatically skipped.
+If the required program is not found, the test case will be skipped.
 .Ss Test case finalization
 The test case finalizes either when the body reaches its end, at which
 point the test is assumed to have
 .Em passed ,
 or at any explicit call to
 .Fn ATF_PASS ,
-.Fn ATF_FAIL
+.Fn ATF_FAIL ,
 or
 .Fn ATF_SKIP .
 These three macros terminate the execution of the test case immediately.
