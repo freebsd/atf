@@ -1,5 +1,26 @@
 # Major changes between releases
 
+## Changes in version 0.28.0
+
+Released on 2026/12/XX.
+
+### Summary
+
+
+### Bugfixes
+
+
+### Developer Workflow Changes
+
+
+### Feature Enhancements
+
+
+### Miscellaneous
+
+
+**Full Changelog**: https://github.com/freebsd/atf/compare/atf-0.27.0...atf-0.28.0
+
 ## Changes in version 0.27.0
 
 Released on 2026/11/30.
