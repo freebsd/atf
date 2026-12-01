@@ -5,7 +5,9 @@
 # Example:
 # 	./admin/make-release.sh atf-0.23
 
-readonly REPO=freebsd/atf
+# NOTE: override `REPO` if you need to do pre-release testing from your
+# personal fork.
+: "${REPO=freebsd/atf}"
 
 set -eux
 
