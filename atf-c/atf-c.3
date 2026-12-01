@@ -82,6 +82,7 @@
 .Nm atf_tc_get_config_var_wd ,
 .Nm atf_tc_has_config_var ,
 .Nm atf_tc_pass ,
+.Nm atf_tc_require_feature ,
 .Nm atf_tc_require_kmod ,
 .Nm atf_tc_require_prog ,
 .Nm atf_tc_skip ,
@@ -224,6 +225,10 @@
 .Ft void
 .Fo atf_tc_pass
 .Fa "void"
+.Fc
+.Ft void
+.Fo atf_tc_require_feature
+.Fa "const char *os_feature"
 .Fc
 .Ft void
 .Fo atf_tc_require_kmod
@@ -446,6 +451,16 @@ It is possible to get the path to the test case's source directory from any
 of its three components by querying the
 .Sq srcdir
 configuration variable.
+.Ss Requiring kernel features
+Aside from the
+.Va require.features
+meta-data variable available in the header only, one can also check for
+additional OS features in the test case's body by using the
+.Fn atf_tc_require_feature
+function, which takes the name of a single feature.
+If it is not found, the test case will be automatically skipped.
+This feature is only available on
+.Fx .
 .Ss Requiring kernel modules
 Aside from the
 .Va require.kmods

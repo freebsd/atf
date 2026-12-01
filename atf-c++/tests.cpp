@@ -304,6 +304,12 @@ impl::tc::cleanup(void) const
 }
 
 void
+impl::tc::require_feature(const std::string& os_feature) const
+{
+    atf_tc_require_feature(os_feature.c_str());
+}
+
+void
 impl::tc::require_kmod(const std::string& kmod) const
 {
     atf_tc_require_kmod(kmod.c_str());

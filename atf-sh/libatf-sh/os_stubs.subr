@@ -5,14 +5,24 @@
 #
 # SPDX-License-Identifier: BSD-2-Clause
 
-atf_require_kmod_supported()
+_atf_require_feature()
+{
+    _atf_error 128 "The current OS ($(uname -s)) does not support atf_require_feature."
+}
+
+atf_require_feature_supported()
 {
     false
 }
 
-atf_require_kmod()
+_atf_require_kmod()
 {
     _atf_error 128 "The current OS ($(uname -s)) does not support atf_require_kmod."
+}
+
+atf_require_kmod_supported()
+{
+    false
 }
 
 # END `os_stubs.subr`.

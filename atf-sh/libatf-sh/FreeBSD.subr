@@ -5,7 +5,17 @@
 #
 # SPDX-License-Identifier: BSD-2-Clause
 
-atf_require_kmod_supported()
+# \brief FreeBSD specific helper routine for ensuring that an OS feature is
+# present.
+#
+# \param feature a target OS feature.
+_atf_require_feature()
+{
+    test "$(sysctl -n "kern.features.${1}" 2>/dev/null || echo 0)" = 1
+}
+
+# \brief determine if `atf_require_feature` is supported
+atf_require_feature_supported()
 {
     true
 }
@@ -14,10 +24,15 @@ atf_require_kmod_supported()
 # loaded.
 #
 # \param kmod a target kmod.
-atf_require_kmod()
+_atf_require_kmod()
 {
-    kldstat -q -m "${1}" || \
-        atf_skip "The required kmod (${1}) is not loaded"
+    kldstat -q -m "${1}"
+}
+
+# \brief determine if `atf_require_kmod` is supported
+atf_require_kmod_supported()
+{
+    true
 }
 # END `FreeBSD.subr`.
 

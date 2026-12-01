@@ -78,6 +78,7 @@ atf-sh/Kyuafile: $(srcdir)/atf-sh/Kyuafile.in Makefile
 	$(AM_V_GEN)test -d atf-sh || mkdir -p atf-sh; \
 	cat $(srcdir)/atf-sh/Kyuafile.in > atf-sh/Kyuafile.tmp
 if FreeBSD
+	$(AM_V_GEN)printf 'atf_test_program{name="feature_test"}\n' >> atf-sh/Kyuafile.tmp
 	$(AM_V_GEN)printf 'atf_test_program{name="kmod_test"}\n' >> atf-sh/Kyuafile.tmp
 endif
 	$(AM_V_GEN)mv atf-sh/Kyuafile.tmp atf-sh/Kyuafile
@@ -114,6 +115,13 @@ atf-sh/config_test: $(srcdir)/atf-sh/config_test.sh
 	dst="atf-sh/config_test"; $(BUILD_SH_TP)
 
 if FreeBSD
+tests_atf_sh_SCRIPTS += atf-sh/feature_test
+CLEANFILES += atf-sh/feature_test
+EXTRA_DIST += atf-sh/feature_test.sh
+atf-sh/feature_test: $(srcdir)/atf-sh/feature_test.sh
+	$(AM_V_GEN)src="$(srcdir)/atf-sh/feature_test.sh"; \
+	dst="atf-sh/feature_test"; $(BUILD_SH_TP)
+
 tests_atf_sh_SCRIPTS += atf-sh/kmod_test
 CLEANFILES += atf-sh/kmod_test
 EXTRA_DIST += atf-sh/kmod_test.sh

@@ -49,6 +49,7 @@
 .Nm ATF_TEST_CASE_USE ,
 .Nm ATF_TEST_CASE_WITH_CLEANUP ,
 .Nm ATF_TEST_CASE_WITHOUT_HEAD ,
+.Nm atf::tc::require_feature ,
 .Nm atf::tc::require_kmod ,
 .Nm atf::tc::require_prog ,
 .Nm atf::utils::cat_file ,
@@ -87,6 +88,10 @@
 .Fn ATF_TEST_CASE_USE "name"
 .Fn ATF_TEST_CASE_WITH_CLEANUP "name"
 .Fn ATF_TEST_CASE_WITHOUT_HEAD "name"
+.Ft void
+.Fo atf::tc::require_feature
+.Fa "const std::string& os_feature"
+.Fc
 .Ft void
 .Fo atf::tc::require_kmod
 .Fa "const char *kmod"
@@ -287,6 +292,16 @@ It is possible to get the path to the test case's source directory from any
 of its three components by querying the
 .Sq srcdir
 configuration variable.
+.Ss Requiring kernel features
+Aside from the
+.Va require.features
+meta-data variable available in the header only, one can also check for
+additional OS features in the test case's body by using the
+.Fn require_feature
+function, which takes the name of a single feature.
+If it is not found, the test case will be automatically skipped.
+This feature is only available on
+.Fx .
 .Ss Requiring kernel modules
 Aside from the
 .Va require.kmods
