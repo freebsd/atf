@@ -48,7 +48,9 @@ libatf_subr_sources += $(srcdir)/atf-sh/libatf-sh/os_stubs.subr
 endif
 atf_shdir = $(pkgdatadir)
 EXTRA_DIST += $(atf_sh_DATA)
-EXTRA_DIST += $(libatf_subr_sources)
+EXTRA_DIST += atf-sh/libatf-sh/common.subr \
+              atf-sh/libatf-sh/FreeBSD.subr \
+              atf-sh/libatf-sh/os_stubs.subr
 
 CLEANFILES += atf-sh/libatf-sh.subr
 atf-sh/libatf-sh.subr: $(libatf_subr_sources)
