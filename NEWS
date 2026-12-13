@@ -1,25 +1,18 @@
 # Major changes between releases
 
-## Changes in version 0.28.0
+## Changes in version 0.27.1
 
-Released on 2026/12/XX.
+Released on 2026/12/13.
 
 ### Summary
 
+This is a very minor bugfix release which positively impacts non-FreeBSD OSes.
 
 ### Bugfixes
 
+* #246: Fix platform-dependent contents of source archives
 
-### Developer Workflow Changes
-
-
-### Feature Enhancements
-
-
-### Miscellaneous
-
-
-**Full Changelog**: https://github.com/freebsd/atf/compare/atf-0.27.0...atf-0.28.0
+**Full Changelog**: https://github.com/freebsd/atf/compare/atf-0.27.0...atf-0.27.1
 
 ## Changes in version 0.27.0
 
