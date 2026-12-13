@@ -18,7 +18,7 @@ this execution engine is *not* shipped with ATF.
 
 Formal releases for source files are available for download from GitHub:
 
-* [atf 0.26.1](../../releases/tag/atf-0.26.1), released on November 25th, 2026.
+* [atf 0.27.1](../../releases/latest), released on December 13th, 2026.
 
 ## Installation
 
@@ -65,4 +65,4 @@ here, follow the instructions in the [INSTALL file](INSTALL.md).
 
 Please use the
 [FreeBSD-testing@FreeBSD.org](mailto:FreeBSD-testing@FreeBSD.org) mailing list
-for any support inquiries related to `atf-c`, `atf-c++`, `atf-sh`, or `kyua`.
+for any questions about testing with ATF.
