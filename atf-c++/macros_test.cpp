@@ -72,6 +72,133 @@ ATF_TEST_CASE_BODY(h_skip)
     create_ctl_file("after");
 }
 
+ATF_TEST_CASE(h_check);
+ATF_TEST_CASE_HEAD(h_check)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_check)
+{
+    bool condition = atf::text::to_bool(get_config_var("condition"));
+
+    create_ctl_file("before");
+    ATF_CHECK(condition);
+    create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_check_eq);
+ATF_TEST_CASE_HEAD(h_check_eq)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_check_eq)
+{
+    long v1 = atf::text::to_type<long>(get_config_var("v1"));
+    long v2 = atf::text::to_type<long>(get_config_var("v2"));
+
+    create_ctl_file("before");
+    ATF_CHECK_EQ(v1, v2);
+    create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_check_in);
+ATF_TEST_CASE_HEAD(h_check_in)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_check_in)
+{
+    const std::string element = get_config_var("value");
+
+    std::set<std::string> collection;
+    collection.insert("foo");
+    collection.insert("bar");
+    collection.insert("baz");
+
+    create_ctl_file("before");
+    ATF_CHECK_IN(element, collection);
+    create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_check_match);
+ATF_TEST_CASE_HEAD(h_check_match)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_check_match)
+{
+    const std::string regexp = get_config_var("regexp");
+    const std::string string = get_config_var("string");
+
+    create_ctl_file("before");
+    ATF_CHECK_MATCH(regexp, string);
+    create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_check_not_in);
+ATF_TEST_CASE_HEAD(h_check_not_in)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_check_not_in)
+{
+    const std::string element = get_config_var("value");
+
+    std::set<std::string> collection;
+    collection.insert("foo");
+    collection.insert("bar");
+    collection.insert("baz");
+
+    create_ctl_file("before");
+    ATF_CHECK_NOT_IN(element, collection);
+    create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_check_throw);
+ATF_TEST_CASE_HEAD(h_check_throw)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_check_throw)
+{
+    create_ctl_file("before");
+
+    if (get_config_var("what") == "throw_int")
+        ATF_CHECK_THROW(std::runtime_error, if (1) throw int(5));
+    else if (get_config_var("what") == "throw_rt")
+        ATF_CHECK_THROW(std::runtime_error,
+                        if (1) throw std::runtime_error("e"));
+    else if (get_config_var("what") == "no_throw_rt")
+        ATF_CHECK_THROW(std::runtime_error,
+                        if (0) throw std::runtime_error("e"));
+
+    create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_check_throw_re);
+ATF_TEST_CASE_HEAD(h_check_throw_re)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_check_throw_re)
+{
+    create_ctl_file("before");
+
+    if (get_config_var("what") == "throw_int")
+        ATF_CHECK_THROW_RE(std::runtime_error, "5", if (1) throw int(5));
+    else if (get_config_var("what") == "throw_rt_match")
+        ATF_CHECK_THROW_RE(std::runtime_error, "foo.*baz",
+                           if (1) throw std::runtime_error("a foo bar baz"));
+    else if (get_config_var("what") == "throw_rt_no_match")
+        ATF_CHECK_THROW_RE(std::runtime_error, "foo.*baz",
+                           if (1) throw std::runtime_error("baz foo bar a"));
+    else if (get_config_var("what") == "no_throw_rt")
+        ATF_CHECK_THROW_RE(std::runtime_error, "e",
+                           if (0) throw std::runtime_error("e"));
+
+    create_ctl_file("after");
+}
+
 ATF_TEST_CASE(h_require);
 ATF_TEST_CASE_HEAD(h_require)
 {
@@ -299,6 +426,297 @@ ATF_TEST_CASE_BODY(skip)
                                       "result"));
     ATF_REQUIRE(atf::fs::exists(atf::fs::path("before")));
     ATF_REQUIRE(!atf::fs::exists(atf::fs::path("after")));
+}
+
+constexpr const char* check_fail_message_re =
+    "^failed: [[:digit:]]+ checks failed; see output for more details";
+
+ATF_TEST_CASE(check);
+ATF_TEST_CASE_HEAD(check)
+{
+    set_md_var("descr", "Tests the ATF_CHECK macro");
+}
+ATF_TEST_CASE_BODY(check)
+{
+    struct test {
+        const char* cond;
+        bool ok;
+    } *t, tests[] = { { "false", false }, { "true", true }, { NULL, false } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->cond != NULL; t++) {
+        atf::tests::vars_map config;
+        config["condition"] = t->cond;
+
+        std::cout << "Checking with a " << t->cond << " value\n";
+
+        ATF_TEST_CASE_USE(h_check);
+        run_h_tc<ATF_TEST_CASE_NAME(h_check)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file(check_fail_message_re, "result"));
+        }
+        ATF_REQUIRE(atf::fs::exists(after));
+
+        atf::fs::remove(before);
+        atf::fs::remove(after);
+    }
+}
+
+ATF_TEST_CASE(check_eq);
+ATF_TEST_CASE_HEAD(check_eq)
+{
+    set_md_var("descr", "Tests the ATF_CHECK_EQ macro");
+}
+ATF_TEST_CASE_BODY(check_eq)
+{
+    struct test {
+        const char* v1;
+        const char* v2;
+        bool ok;
+    } *t,
+        tests[] = { { "1", "1", true },
+                    { "1", "2", false },
+                    { "2", "1", false },
+                    { "2", "2", true },
+                    { NULL, NULL, false } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->v1 != NULL; t++) {
+        atf::tests::vars_map config;
+        config["v1"] = t->v1;
+        config["v2"] = t->v2;
+
+        std::cout << "Checking with " << t->v1 << ", " << t->v2
+                  << " and expecting " << (t->ok ? "true" : "false") << "\n";
+
+        ATF_TEST_CASE_USE(h_check_eq);
+        run_h_tc<ATF_TEST_CASE_NAME(h_check_eq)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file(check_fail_message_re, "result"));
+        }
+        ATF_REQUIRE(atf::fs::exists(after));
+
+        atf::fs::remove(before);
+        atf::fs::remove(after);
+    }
+}
+
+ATF_TEST_CASE(check_in);
+ATF_TEST_CASE_HEAD(check_in)
+{
+    set_md_var("descr", "Tests the ATF_CHECK_IN macro");
+}
+ATF_TEST_CASE_BODY(check_in)
+{
+    struct test {
+        const char* value;
+        bool ok;
+    } *t, tests[] = { { "foo", true },  { "bar", true },   { "baz", true },
+                      { "xxx", false }, { "fooa", false }, { "foo ", false },
+                      { NULL, false } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->value != NULL; t++) {
+        atf::tests::vars_map config;
+        config["value"] = t->value;
+
+        ATF_TEST_CASE_USE(h_check_in);
+        run_h_tc<ATF_TEST_CASE_NAME(h_check_in)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file(check_fail_message_re, "result"));
+        }
+        ATF_REQUIRE(atf::fs::exists(after));
+
+        atf::fs::remove(before);
+        atf::fs::remove(after);
+    }
+}
+
+ATF_TEST_CASE(check_match);
+ATF_TEST_CASE_HEAD(check_match)
+{
+    set_md_var("descr", "Tests the ATF_CHECK_MATCH macro");
+}
+ATF_TEST_CASE_BODY(check_match)
+{
+    struct test {
+        const char* regexp;
+        const char* string;
+        bool ok;
+    } *t,
+        tests[] = { { "foo.*bar", "this is a foo, bar, baz", true },
+                    { "bar.*baz", "this is a baz, bar, foo", false },
+                    { NULL, NULL, false } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->regexp != NULL; t++) {
+        atf::tests::vars_map config;
+        config["regexp"] = t->regexp;
+        config["string"] = t->string;
+
+        std::cout << "Checking with " << t->regexp << ", " << t->string
+                  << " and expecting " << (t->ok ? "true" : "false") << "\n";
+
+        ATF_TEST_CASE_USE(h_check_match);
+        run_h_tc<ATF_TEST_CASE_NAME(h_check_match)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file(check_fail_message_re, "result"));
+        }
+        ATF_REQUIRE(atf::fs::exists(after));
+
+        atf::fs::remove(before);
+        atf::fs::remove(after);
+    }
+}
+
+ATF_TEST_CASE(check_not_in);
+ATF_TEST_CASE_HEAD(check_not_in)
+{
+    set_md_var("descr", "Tests the ATF_CHECK_NOT_IN macro");
+}
+ATF_TEST_CASE_BODY(check_not_in)
+{
+    struct test {
+        const char* value;
+        bool ok;
+    } *t, tests[] = { { "foo", false }, { "bar", false }, { "baz", false },
+                      { "xxx", true },  { "fooa", true }, { "foo ", true },
+                      { NULL, false } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->value != NULL; t++) {
+        atf::tests::vars_map config;
+        config["value"] = t->value;
+
+        ATF_TEST_CASE_USE(h_check_not_in);
+        run_h_tc<ATF_TEST_CASE_NAME(h_check_not_in)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file(check_fail_message_re, "result"));
+        }
+        ATF_REQUIRE(atf::fs::exists(after));
+
+        atf::fs::remove(before);
+        atf::fs::remove(after);
+    }
+}
+
+ATF_TEST_CASE(check_throw);
+ATF_TEST_CASE_HEAD(check_throw)
+{
+    set_md_var("descr", "Tests the ATF_CHECK_THROW macro");
+}
+ATF_TEST_CASE_BODY(check_throw)
+{
+    struct test {
+        const char* what;
+        bool ok;
+        const char* msg;
+    } *t,
+        tests[] = { { "throw_int", false, "unexpected error" },
+                    { "throw_rt", true, NULL },
+                    { "no_throw_rt", false, "did not throw" },
+                    { NULL, false, NULL } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->what != NULL; t++) {
+        atf::tests::vars_map config;
+        config["what"] = t->what;
+
+        std::cout << "Checking with " << t->what << " and expecting "
+                  << (t->ok ? "true" : "false") << "\n";
+
+        ATF_TEST_CASE_USE(h_check_throw);
+        run_h_tc<ATF_TEST_CASE_NAME(h_check_throw)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file(check_fail_message_re, "result"));
+        }
+        ATF_REQUIRE(atf::fs::exists(after));
+
+        atf::fs::remove(before);
+        atf::fs::remove(after);
+    }
+}
+
+ATF_TEST_CASE(check_throw_re);
+ATF_TEST_CASE_HEAD(check_throw_re)
+{
+    set_md_var("descr", "Tests the ATF_CHECK_THROW_RE macro");
+}
+ATF_TEST_CASE_BODY(check_throw_re)
+{
+    struct test {
+        const char* what;
+        bool ok;
+        const char* msg;
+    } *t,
+        tests[] = { { "throw_int", false, "unexpected error" },
+                    { "throw_rt_match", true, NULL },
+                    { "throw_rt_no_match", false,
+                      "threw.*runtime_error\\(baz foo bar a\\).*"
+                      "does not match 'foo\\.\\*baz'" },
+                    { "no_throw_rt", false, "did not throw" },
+                    { NULL, false, NULL } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->what != NULL; t++) {
+        atf::tests::vars_map config;
+        config["what"] = t->what;
+
+        std::cout << "Checking with " << t->what << " and expecting "
+                  << (t->ok ? "true" : "false") << "\n";
+
+        ATF_TEST_CASE_USE(h_check_throw_re);
+        run_h_tc<ATF_TEST_CASE_NAME(h_check_throw_re)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file(check_fail_message_re, "result"));
+        }
+        ATF_REQUIRE(atf::fs::exists(after));
+
+        atf::fs::remove(before);
+        atf::fs::remove(after);
+    }
 }
 
 ATF_TEST_CASE(require);
@@ -750,7 +1168,16 @@ ATF_INIT_TEST_CASES(tcs)
     ATF_ADD_TEST_CASE(tcs, pass);
     ATF_ADD_TEST_CASE(tcs, fail);
     ATF_ADD_TEST_CASE(tcs, skip);
+
+    ATF_ADD_TEST_CASE(tcs, check);
+    ATF_ADD_TEST_CASE(tcs, check_eq);
+    ATF_ADD_TEST_CASE(tcs, check_in);
+    ATF_ADD_TEST_CASE(tcs, check_match);
+    ATF_ADD_TEST_CASE(tcs, check_not_in);
+    ATF_ADD_TEST_CASE(tcs, check_throw);
+    ATF_ADD_TEST_CASE(tcs, check_throw_re);
     ATF_ADD_TEST_CASE(tcs, check_errno);
+
     ATF_ADD_TEST_CASE(tcs, require);
     ATF_ADD_TEST_CASE(tcs, require_eq);
     ATF_ADD_TEST_CASE(tcs, require_in);

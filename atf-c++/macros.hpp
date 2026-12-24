@@ -78,6 +78,17 @@
 
 #define ATF_PASS()                  atf::tests::tc::pass()
 
+#define ATF_CHECK(expression)                                     \
+    do {                                                          \
+        if (expression) {                                         \
+        } else {                                                  \
+            std::ostringstream atfu_ss;                           \
+            atfu_ss << "Line " << __LINE__ << ": " << #expression \
+                    << " not met";                                \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());         \
+        }                                                         \
+    } while (false)
+
 #define ATF_REQUIRE(expression)                                   \
     do {                                                          \
         if (expression) {                                         \
@@ -87,6 +98,17 @@
                     << " not met";                                \
             atf::tests::tc::fail(atfu_ss.str());                  \
         }                                                         \
+    } while (false)
+
+#define ATF_CHECK_EQ(expected, actual)                          \
+    do {                                                        \
+        if ((expected) != (actual)) {                           \
+            std::ostringstream atfu_ss;                         \
+            atfu_ss << "Line " << __LINE__ << ": " << #expected \
+                    << " != " << #actual << " (" << (expected)  \
+                    << " != " << (actual) << ")";               \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());       \
+        }                                                       \
     } while (false)
 
 #define ATF_REQUIRE_EQ(expected, actual)                        \
@@ -100,11 +122,30 @@
         }                                                       \
     } while (false)
 
+#define ATF_CHECK_IN(element, collection) \
+    ATF_CHECK((collection).find(element) != (collection).end())
+
 #define ATF_REQUIRE_IN(element, collection) \
     ATF_REQUIRE((collection).find(element) != (collection).end())
 
+#define ATF_CHECK_NOT_IN(element, collection) \
+    ATF_CHECK((collection).find(element) == (collection).end())
+
 #define ATF_REQUIRE_NOT_IN(element, collection) \
     ATF_REQUIRE((collection).find(element) == (collection).end())
+
+#define ATF_CHECK_MATCH(regexp, exp_string)                         \
+    do {                                                            \
+        const std::string _atf_regexp = (regexp);                   \
+        const std::string _atf_string = (exp_string);               \
+        if (!atf::tests::detail::match(_atf_regexp, _atf_string)) { \
+            std::ostringstream atfu_ss;                             \
+            atfu_ss << "Line " << __LINE__ << ": '" << _atf_string  \
+                    << "' does not "                                \
+                    << "match regexp '" << _atf_regexp << "'";      \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());           \
+        }                                                           \
+    } while (false)
 
 #define ATF_REQUIRE_MATCH(regexp, exp_string)                       \
     do {                                                            \
@@ -117,6 +158,32 @@
                     << "match regexp '" << _atf_regexp << "'";      \
             atf::tests::tc::fail(atfu_ss.str());                    \
         }                                                           \
+    } while (false)
+
+#define ATF_CHECK_THROW(expected_exception, statement)                       \
+    do {                                                                     \
+        try {                                                                \
+            statement;                                                       \
+            std::ostringstream atfu_ss;                                      \
+            atfu_ss << "Line " << __LINE__                                   \
+                    << ": " #statement " did not throw " #expected_exception \
+                       " as expected";                                       \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());                    \
+        } catch (const expected_exception&) {                                \
+        } catch (const std::exception& atfu_e) {                             \
+            std::ostringstream atfu_ss;                                      \
+            atfu_ss << "Line " << __LINE__                                   \
+                    << ": " #statement " threw an "                          \
+                       "unexpected error (not " #expected_exception "): "    \
+                    << atfu_e.what();                                        \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());                    \
+        } catch (...) {                                                      \
+            std::ostringstream atfu_ss;                                      \
+            atfu_ss << "Line " << __LINE__                                   \
+                    << ": " #statement " threw an "                          \
+                       "unexpected error (not " #expected_exception ")";     \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());                    \
+        }                                                                    \
     } while (false)
 
 #define ATF_REQUIRE_THROW(expected_exception, statement)                     \
@@ -145,6 +212,41 @@
         }                                                                    \
     } while (false)
 
+#define ATF_CHECK_THROW_RE(expected_exception, regexp, statement)            \
+    do {                                                                     \
+        try {                                                                \
+            statement;                                                       \
+            std::ostringstream atfu_ss;                                      \
+            atfu_ss << "Line " << __LINE__                                   \
+                    << ": " #statement " did not throw " #expected_exception \
+                       " as expected";                                       \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());                    \
+        } catch (const expected_exception& e) {                              \
+            const std::string _atf_regexp = (regexp);                        \
+            if (!atf::tests::detail::match(_atf_regexp, e.what())) {         \
+                std::ostringstream atfu_ss;                                  \
+                atfu_ss << "Line " << __LINE__                               \
+                        << ": " #statement " threw " #expected_exception "(" \
+                        << e.what() << "), but does not match '"             \
+                        << _atf_regexp << "'";                               \
+                atf::tests::tc::fail_nonfatal(atfu_ss.str());                \
+            }                                                                \
+        } catch (const std::exception& atfu_e) {                             \
+            std::ostringstream atfu_ss;                                      \
+            atfu_ss << "Line " << __LINE__                                   \
+                    << ": " #statement " threw an "                          \
+                       "unexpected error (not " #expected_exception "): "    \
+                    << atfu_e.what();                                        \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());                    \
+        } catch (...) {                                                      \
+            std::ostringstream atfu_ss;                                      \
+            atfu_ss << "Line " << __LINE__                                   \
+                    << ": " #statement " threw an "                          \
+                       "unexpected error (not " #expected_exception ")";     \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());                    \
+        }                                                                    \
+    } while (false)
+
 #define ATF_REQUIRE_THROW_RE(expected_exception, regexp, statement)          \
     do {                                                                     \
         try {                                                                \
@@ -155,7 +257,7 @@
                        " as expected";                                       \
             atf::tests::tc::fail(atfu_ss.str());                             \
         } catch (const expected_exception& e) {                              \
-            const std::string& _atf_regexp = (regexp);                       \
+            const std::string _atf_regexp = (regexp);                        \
             if (!atf::tests::detail::match(_atf_regexp, e.what())) {         \
                 std::ostringstream atfu_ss;                                  \
                 atfu_ss << "Line " << __LINE__                               \

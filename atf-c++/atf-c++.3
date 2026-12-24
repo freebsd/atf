@@ -1,4 +1,5 @@
-.\" Copyright (c) 2008 The NetBSD Foundation, Inc.
+.\" Copyright (c) 2008-2017 The NetBSD Foundation, Inc.
+.\" Copyright (c) 2020-2026 The FreeBSD Foundation, Inc.
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-2-Clause
@@ -8,7 +9,14 @@
 .Sh NAME
 .Nm atf-c++ ,
 .Nm ATF_ADD_TEST_CASE ,
+.Nm ATF_CHECK ,
+.Nm ATF_CHECK_EQ ,
 .Nm ATF_CHECK_ERRNO ,
+.Nm ATF_CHECK_IN ,
+.Nm ATF_CHECK_MATCH ,
+.Nm ATF_CHECK_NOT_IN ,
+.Nm ATF_CHECK_THROW ,
+.Nm ATF_CHECK_THROW_RE ,
 .Nm ATF_FAIL ,
 .Nm ATF_INIT_TEST_CASES ,
 .Nm ATF_PASS ,
@@ -46,7 +54,14 @@
 .Sh SYNOPSIS
 .In atf-c++.hpp
 .Fn ATF_ADD_TEST_CASE "tcs" "name"
+.Fn ATF_CHECK "expression"
+.Fn ATF_CHECK_EQ "expected_expression" "actual_expression"
 .Fn ATF_CHECK_ERRNO "expected_errno" "bool_expression"
+.Fn ATF_CHECK_IN "element" "collection"
+.Fn ATF_CHECK_MATCH "regexp" "string_expression"
+.Fn ATF_CHECK_NOT_IN "element" "collection"
+.Fn ATF_CHECK_THROW "expected_exception" "statement"
+.Fn ATF_CHECK_THROW_RE "expected_exception" "regexp" "statement"
 .Fn ATF_FAIL "reason"
 .Fn ATF_INIT_TEST_CASES "tcs"
 .Fn ATF_PASS
@@ -375,35 +390,77 @@ situations.
 These basically check some condition after executing a given statement or
 processing a given expression and, if the condition is not met, they
 automatically call
+.Pp
+The
+.Sq REQUIRE
+variant of the macros immediately abort the test case as soon as an error
+condition is detected by calling the
+.Fn atf::tc::fail
+function.
+Use this variant whenever it makes no sense to continue the execution of a
+test case when the checked condition is not met.
+The
+.Sq CHECK
+variant, on the other hand, reports a failure as soon as it is encountered
+using the
+.Fn atf::tc::fail_nonfatal
+function, but the execution of the test case continues as if nothing had
+happened.
+Use this variant whenever the checked condition is important as a result of
+the test case, but there are other conditions that can be subsequently
+checked on the same run without aborting.
+.Pp
+Additionally, the
+.Sq MSG
+variants take an extra set of parameters to explicitly specify the failure
+message.
+This failure message is formatted according to the
+.Xr printf 3
+formatters.
+.Pp
 .Fn ATF_FAIL
 with an appropriate error message.
 .Pp
+.Fn ATF_CHECK ,
+and
 .Fn ATF_REQUIRE
-takes an expression and raises a failure if it evaluates to false.
+take an expression and raise a failure if it evaluates to false.
 .Pp
+.Fn ATF_CHECK_EQ
+and
 .Fn ATF_REQUIRE_EQ
-takes two expressions and raises a failure if the two do not evaluate to
+take two expressions and raise a failure if the two do not evaluate to
 the same exact value.
 The common style is to put the expected value in the first parameter and the
 actual value in the second parameter.
 .Pp
+.Fn ATF_CHECK_IN
+and
 .Fn ATF_REQUIRE_IN
-takes an element and a collection and validates that the element is present in
+take an element and a collection and validate that the element is present in
 the collection.
 .Pp
+.Fn ATF_CHECK_MATCH
+and
 .Fn ATF_REQUIRE_MATCH
-takes a regular expression and a string and raises a failure if the regular
+take a regular expression and a string and raise a failure if the regular
 expression does not match the string.
 .Pp
+.Fn ATF_CHECK_NOT_IN
+and
 .Fn ATF_REQUIRE_NOT_IN
-takes an element and a collection and validates that the element is not present
+take an element and a collection and validate that the element is not present
 in the collection.
 .Pp
+.Fn ATF_CHECK_THROW
+and
 .Fn ATF_REQUIRE_THROW
-takes the name of an exception and a statement and raises a failure if
+take the name of an exception and a statement and raise a failure if
 the statement does not throw the specified exception.
+.Fn ATF_CHECK_THROW_RE
+and
 .Fn ATF_REQUIRE_THROW_RE
-takes the name of an exception, a regular expression and a statement, and raises
+take the name of an exception, a regular expression, and a statement, and raise
 a failure if the statement does not throw the specified exception and if the
 message of the exception does not match the regular expression.
 .Pp
@@ -637,11 +694,25 @@ ATF_TEST_CASE_BODY(known_bug)
     ATF_REQUIRE_EQ(3, 1 + 2);
 }
 
+ATF_TEST_CASE(known_bug_2);
+ATF_TEST_CASE_HEAD(known_bug_2)
+{
+    set_md_var("descr", "Reproduces another known bug");
+}
+ATF_TEST_CASE_BODY(known_bug_2)
+{
+    expect_fail("See bug number foo/bar");
+    ATF_CHECK_EQ(3, 1 + 1);
+    expect_pass();
+    ATF_REQUIRE_EQ(3, 1 + 2);
+}
+
 ATF_INIT_TEST_CASES(tcs)
 {
     ATF_ADD_TEST_CASE(tcs, addition);
     ATF_ADD_TEST_CASE(tcs, open_failure);
     ATF_ADD_TEST_CASE(tcs, known_bug);
+    ATF_ADD_TEST_CASE(tcs, known_bug2);
 }
 .Ed
 .Sh SEE ALSO
