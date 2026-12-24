@@ -6,8 +6,10 @@
 #if !defined(ATF_CXX_MACROS_HPP)
 #define ATF_CXX_MACROS_HPP
 
+#include <cstdint> // intmax_t
 #include <sstream>
 #include <stdexcept>
+#include <string> // std::string
 #include <vector>
 
 // clang-format: off
@@ -120,6 +122,58 @@
                     << " != " << (actual) << ")";               \
             atf::tests::tc::fail(atfu_ss.str());                \
         }                                                       \
+    } while (false)
+
+#define ATF_CHECK_INTEQ(expected, actual)                         \
+    do {                                                          \
+        intmax_t _atf_expected = (expected);                      \
+        intmax_t _atf_actual = (actual);                          \
+        if (_atf_expected != _atf_actual) {                       \
+            std::ostringstream atfu_ss;                           \
+            atfu_ss << "Line " << __LINE__ << ": " << #expected   \
+                    << " != " << #actual << " (" << _atf_expected \
+                    << " != " << _atf_actual << ")";              \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());         \
+        }                                                         \
+    } while (false)
+
+#define ATF_REQUIRE_INTEQ(expected, actual)                       \
+    do {                                                          \
+        intmax_t _atf_expected = (expected);                      \
+        intmax_t _atf_actual = (actual);                          \
+        if (_atf_expected != _atf_actual) {                       \
+            std::ostringstream atfu_ss;                           \
+            atfu_ss << "Line " << __LINE__ << ": " << #expected   \
+                    << " != " << #actual << " (" << _atf_expected \
+                    << " != " << _atf_actual << ")";              \
+            atf::tests::tc::fail(atfu_ss.str());                  \
+        }                                                         \
+    } while (false)
+
+#define ATF_CHECK_STREQ(expected, actual)                         \
+    do {                                                          \
+        const std::string _atf_expected = (expected);             \
+        const std::string _atf_actual = (actual);                 \
+        if (_atf_expected != _atf_actual) {                       \
+            std::ostringstream atfu_ss;                           \
+            atfu_ss << "Line " << __LINE__ << ": " << #expected   \
+                    << " != " << #actual << " (" << _atf_expected \
+                    << " != " << _atf_actual << ")";              \
+            atf::tests::tc::fail_nonfatal(atfu_ss.str());         \
+        }                                                         \
+    } while (false)
+
+#define ATF_REQUIRE_STREQ(expected, actual)                       \
+    do {                                                          \
+        const std::string _atf_expected = (expected);             \
+        const std::string _atf_actual = (actual);                 \
+        if (_atf_expected != _atf_actual) {                       \
+            std::ostringstream atfu_ss;                           \
+            atfu_ss << "Line " << __LINE__ << ": " << #expected   \
+                    << " != " << #actual << " (" << _atf_expected \
+                    << " != " << _atf_actual << ")";              \
+            atf::tests::tc::fail(atfu_ss.str());                  \
+        }                                                         \
     } while (false)
 
 #define ATF_CHECK_IN(element, collection) \

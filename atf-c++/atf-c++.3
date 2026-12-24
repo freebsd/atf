@@ -58,8 +58,10 @@
 .Fn ATF_CHECK_EQ "expected_expression" "actual_expression"
 .Fn ATF_CHECK_ERRNO "expected_errno" "bool_expression"
 .Fn ATF_CHECK_IN "element" "collection"
+.Fn ATF_CHECK_INTEQ "expected_int" "actual_int"
 .Fn ATF_CHECK_MATCH "regexp" "string_expression"
 .Fn ATF_CHECK_NOT_IN "element" "collection"
+.Fn ATF_CHECK_STREQ "expected_string" "actual_string"
 .Fn ATF_CHECK_THROW "expected_exception" "statement"
 .Fn ATF_CHECK_THROW_RE "expected_exception" "regexp" "statement"
 .Fn ATF_FAIL "reason"
@@ -69,8 +71,10 @@
 .Fn ATF_REQUIRE_EQ "expected_expression" "actual_expression"
 .Fn ATF_REQUIRE_ERRNO "expected_errno" "bool_expression"
 .Fn ATF_REQUIRE_IN "element" "collection"
+.Fn ATF_REQUIRE_INTEQ "expected_int" "actual_int"
 .Fn ATF_REQUIRE_MATCH "regexp" "string_expression"
 .Fn ATF_REQUIRE_NOT_IN "element" "collection"
+.Fn ATF_REQUIRE_STREQ "expected_string" "actual_string"
 .Fn ATF_REQUIRE_THROW "expected_exception" "statement"
 .Fn ATF_REQUIRE_THROW_RE "expected_exception" "regexp" "statement"
 .Fn ATF_SKIP "reason"
@@ -434,6 +438,19 @@ the same exact value.
 The common style is to put the expected value in the first parameter and the
 actual value in the second parameter.
 .Pp
+These macros should
+.Em not
+be used when comparing
+.Vt char*
+.Em or
+.Vt std::string
+.Em values .
+Use
+.Fn ATF_CHECK_STREQ
+and
+.Fn ATF_REQUIRE_STREQ
+instead, respectively.
+.Pp
 .Fn ATF_CHECK_IN
 and
 .Fn ATF_REQUIRE_IN
@@ -451,6 +468,27 @@ and
 .Fn ATF_REQUIRE_NOT_IN
 take an element and a collection and validate that the element is not present
 in the collection.
+.Pp
+.Fn ATF_CHECK_INTEQ
+and
+.Fn ATF_REQUIRE_INTEQ
+take two integers of variable width, e.g.,
+.Vt uint8_t ,
+.Vt intmax_t ,
+etc, and raise a failure if the values of the two integers do not match.
+The common style is to put the expected value in the first parameter
+and the actual value in the second parameter.
+.Pp
+.Fn ATF_CHECK_STREQ
+and
+.Fn ATF_REQUIRE_STREQ
+take two strings, e.g.,
+.Vt char* ,
+.Vt std::string ,
+or equivalent types,
+and raise a failure if the values of the two strings do not match.
+The common style is to put the expected value in the first parameter and the
+actual value in the second parameter.
 .Pp
 .Fn ATF_CHECK_THROW
 and

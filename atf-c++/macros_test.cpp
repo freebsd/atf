@@ -120,6 +120,32 @@ ATF_TEST_CASE_BODY(h_check_in)
     create_ctl_file("after");
 }
 
+ATF_TEST_CASE(h_check_inteq);
+ATF_TEST_CASE_HEAD(h_check_inteq)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_check_inteq)
+{
+    // Having differing types also helps ensure that -Wsign-compare issues
+    // --which are found with other macros--are not flagged with this macro.
+
+    const int v1_1 = atf::text::to_type<int>(get_config_var("v1"));
+    const int32_t v1_2 = atf::text::to_type<int>(get_config_var("v1"));
+
+    const int v2_1 = atf::text::to_type<uint32_t>(get_config_var("v2"));
+    const int32_t v2_2 = atf::text::to_type<uint32_t>(get_config_var("v2"));
+
+    create_ctl_file("before");
+    // `ATF_CHECK_*` is used here, we can go through all of the possible
+    // permutations.
+    ATF_CHECK_INTEQ(v1_1, v2_1);
+    ATF_CHECK_INTEQ(v1_2, v2_1);
+    ATF_CHECK_INTEQ(v1_1, v2_2);
+    ATF_CHECK_INTEQ(v1_2, v2_2);
+    create_ctl_file("after");
+}
+
 ATF_TEST_CASE(h_check_match);
 ATF_TEST_CASE_HEAD(h_check_match)
 {
@@ -151,6 +177,57 @@ ATF_TEST_CASE_BODY(h_check_not_in)
 
     create_ctl_file("before");
     ATF_CHECK_NOT_IN(element, collection);
+    create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_check_streq);
+ATF_TEST_CASE_HEAD(h_check_streq)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_check_streq)
+{
+    const std::string v1_s1 = atf::text::to_string(get_config_var("v1"));
+    std::string v1_s2 = atf::text::to_string(get_config_var("v1"));
+    char* v1_c1 = v1_s2.data();
+    const char* v1_c2 = v1_s1.c_str();
+
+    const std::string v2_s1 = atf::text::to_string(get_config_var("v2"));
+    std::string v2_s2 = atf::text::to_string(get_config_var("v2"));
+    char* v2_c1 = v2_s2.data();
+    const char* v2_c2 = v2_s1.c_str();
+
+    // `ATF_CHECK_*` is used here, we can go through all of the possible
+    // permutations.
+    //
+    // This helps ensure `-Wcast-qual` isn't flagged with these macros.
+
+    create_ctl_file("before");
+
+    // v1_c1 - held static.
+    ATF_CHECK_STREQ(v1_c1, v2_c1);
+    ATF_CHECK_STREQ(v1_c1, v2_c2);
+    ATF_CHECK_STREQ(v1_c1, v2_s1);
+    ATF_CHECK_STREQ(v1_c1, v2_s2);
+
+    // v1_c2 - held static.
+    ATF_CHECK_STREQ(v1_c2, v2_c1);
+    ATF_CHECK_STREQ(v1_c2, v2_c2);
+    ATF_CHECK_STREQ(v1_c2, v2_s1);
+    ATF_CHECK_STREQ(v1_c2, v2_s2);
+
+    // v1_s1 - held static.
+    ATF_CHECK_STREQ(v1_s1, v2_c1);
+    ATF_CHECK_STREQ(v1_s1, v2_c2);
+    ATF_CHECK_STREQ(v1_s1, v2_s1);
+    ATF_CHECK_STREQ(v1_s1, v2_s2);
+
+    // v1_s2 - held static.
+    ATF_CHECK_STREQ(v1_s2, v2_c1);
+    ATF_CHECK_STREQ(v1_s2, v2_c2);
+    ATF_CHECK_STREQ(v1_s2, v2_s1);
+    ATF_CHECK_STREQ(v1_s2, v2_s2);
+
     create_ctl_file("after");
 }
 
@@ -247,6 +324,24 @@ ATF_TEST_CASE_BODY(h_require_in)
     create_ctl_file("after");
 }
 
+ATF_TEST_CASE(h_require_inteq);
+ATF_TEST_CASE_HEAD(h_require_inteq)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_require_inteq)
+{
+    // Having differing types also helps ensure that -Wsign-compare issues
+    // --which are found with other macros--are not flagged with this macro.
+
+    const int v1 = atf::text::to_type<int>(get_config_var("v1"));
+    const uint32_t v2 = atf::text::to_type<uint32_t>(get_config_var("v2"));
+
+    create_ctl_file("before");
+    ATF_REQUIRE_INTEQ(v1, v2);
+    create_ctl_file("after");
+}
+
 ATF_TEST_CASE(h_require_match);
 ATF_TEST_CASE_HEAD(h_require_match)
 {
@@ -278,6 +373,21 @@ ATF_TEST_CASE_BODY(h_require_not_in)
 
     create_ctl_file("before");
     ATF_REQUIRE_NOT_IN(element, collection);
+    create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_require_streq);
+ATF_TEST_CASE_HEAD(h_require_streq)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_require_streq)
+{
+    const std::string& v1 = atf::text::to_string(get_config_var("v1"));
+    const std::string& v2 = atf::text::to_string(get_config_var("v2"));
+
+    create_ctl_file("before");
+    ATF_REQUIRE_EQ(v1, v2);
     create_ctl_file("after");
 }
 
@@ -550,6 +660,51 @@ ATF_TEST_CASE_BODY(check_in)
     }
 }
 
+ATF_TEST_CASE(check_inteq);
+ATF_TEST_CASE_HEAD(check_inteq)
+{
+    set_md_var("descr", "Tests the ATF_CHECK_INTEQ macro");
+}
+ATF_TEST_CASE_BODY(check_inteq)
+{
+    struct test {
+        const char* v1;
+        const char* v2;
+        bool ok;
+    } *t,
+        tests[] = { { "1", "1", true },
+                    { "1", "2", false },
+                    { "2", "1", false },
+                    { "2", "2", true },
+                    { NULL, NULL, false } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->v1 != NULL; t++) {
+        atf::tests::vars_map config;
+        config["v1"] = t->v1;
+        config["v2"] = t->v2;
+
+        std::cout << "Checking with " << t->v1 << ", " << t->v2
+                  << " and expecting " << (t->ok ? "true" : "false") << "\n";
+
+        ATF_TEST_CASE_USE(h_check_inteq);
+        run_h_tc<ATF_TEST_CASE_NAME(h_check_inteq)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file(check_fail_message_re, "result"));
+        }
+        ATF_REQUIRE(atf::fs::exists(after));
+
+        atf::fs::remove(before);
+        atf::fs::remove(after);
+    }
+}
+
 ATF_TEST_CASE(check_match);
 ATF_TEST_CASE_HEAD(check_match)
 {
@@ -616,6 +771,50 @@ ATF_TEST_CASE_BODY(check_not_in)
 
         ATF_TEST_CASE_USE(h_check_not_in);
         run_h_tc<ATF_TEST_CASE_NAME(h_check_not_in)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file(check_fail_message_re, "result"));
+        }
+        ATF_REQUIRE(atf::fs::exists(after));
+
+        atf::fs::remove(before);
+        atf::fs::remove(after);
+    }
+}
+
+ATF_TEST_CASE(check_streq);
+ATF_TEST_CASE_HEAD(check_streq)
+{
+    set_md_var("descr", "Tests the ATF_CHECK_EQ macro");
+}
+ATF_TEST_CASE_BODY(check_streq)
+{
+    struct test {
+        const char* v1;
+        const char* v2;
+        bool ok;
+    } *t,
+        tests[] = { { "a b c", "a b c", true },
+                    { "a b c", "a b c d", false },
+                    { "a b c d", "a b c", false },
+                    { NULL, NULL, false } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->v1 != NULL; t++) {
+        atf::tests::vars_map config;
+        config["v1"] = t->v1;
+        config["v2"] = t->v2;
+
+        std::cout << "Checking with " << t->v1 << ", " << t->v2
+                  << " and expecting " << (t->ok ? "true" : "false") << "\n";
+
+        ATF_TEST_CASE_USE(h_check_streq);
+        run_h_tc<ATF_TEST_CASE_NAME(h_check_streq)>(config);
 
         ATF_REQUIRE(atf::fs::exists(before));
         if (t->ok) {
@@ -845,6 +1044,53 @@ ATF_TEST_CASE_BODY(require_in)
     }
 }
 
+ATF_TEST_CASE(require_inteq);
+ATF_TEST_CASE_HEAD(require_inteq)
+{
+    set_md_var("descr", "Tests the ATF_REQUIRE_EQ macro");
+}
+ATF_TEST_CASE_BODY(require_inteq)
+{
+    struct test {
+        const char* v1;
+        const char* v2;
+        bool ok;
+    } *t,
+        tests[] = { { "1", "1", true },
+                    { "1", "2", false },
+                    { "2", "1", false },
+                    { "2", "2", true },
+                    { NULL, NULL, false } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->v1 != NULL; t++) {
+        atf::tests::vars_map config;
+        config["v1"] = t->v1;
+        config["v2"] = t->v2;
+
+        std::cout << "Checking with " << t->v1 << ", " << t->v2
+                  << " and expecting " << (t->ok ? "true" : "false") << "\n";
+
+        ATF_TEST_CASE_USE(h_require_inteq);
+        run_h_tc<ATF_TEST_CASE_NAME(h_require_inteq)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+            ATF_REQUIRE(atf::fs::exists(after));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file("^failed: .*v1 != v2", "result"));
+            ATF_REQUIRE(!atf::fs::exists(after));
+        }
+
+        atf::fs::remove(before);
+        if (t->ok)
+            atf::fs::remove(after);
+    }
+}
+
 ATF_TEST_CASE(require_match);
 ATF_TEST_CASE_HEAD(require_match)
 {
@@ -920,6 +1166,53 @@ ATF_TEST_CASE_BODY(require_not_in)
             ATF_REQUIRE(atf::fs::exists(after));
         } else {
             ATF_REQUIRE(atf::utils::grep_file("^failed: ", "result"));
+            ATF_REQUIRE(!atf::fs::exists(after));
+        }
+
+        atf::fs::remove(before);
+        if (t->ok)
+            atf::fs::remove(after);
+    }
+}
+
+ATF_TEST_CASE(require_streq);
+ATF_TEST_CASE_HEAD(require_streq)
+{
+    set_md_var("descr", "Tests the ATF_REQUIRE_STREQ macro");
+}
+ATF_TEST_CASE_BODY(require_streq)
+{
+    struct test {
+        const char* v1;
+        const char* v2;
+        bool ok;
+    } *t,
+        tests[] = { { "1", "1", true },
+                    { "1", "2", false },
+                    { "2", "1", false },
+                    { "2", "2", true },
+                    { NULL, NULL, false } };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->v1 != NULL; t++) {
+        atf::tests::vars_map config;
+        config["v1"] = t->v1;
+        config["v2"] = t->v2;
+
+        std::cout << "Checking with " << t->v1 << ", " << t->v2
+                  << " and expecting " << (t->ok ? "true" : "false") << "\n";
+
+        ATF_TEST_CASE_USE(h_require_streq);
+        run_h_tc<ATF_TEST_CASE_NAME(h_require_streq)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->ok) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+            ATF_REQUIRE(atf::fs::exists(after));
+        } else {
+            ATF_REQUIRE(atf::utils::grep_file("^failed: .*v1 != v2", "result"));
             ATF_REQUIRE(!atf::fs::exists(after));
         }
 
@@ -1172,8 +1465,10 @@ ATF_INIT_TEST_CASES(tcs)
     ATF_ADD_TEST_CASE(tcs, check);
     ATF_ADD_TEST_CASE(tcs, check_eq);
     ATF_ADD_TEST_CASE(tcs, check_in);
+    ATF_ADD_TEST_CASE(tcs, check_inteq);
     ATF_ADD_TEST_CASE(tcs, check_match);
     ATF_ADD_TEST_CASE(tcs, check_not_in);
+    ATF_ADD_TEST_CASE(tcs, check_streq);
     ATF_ADD_TEST_CASE(tcs, check_throw);
     ATF_ADD_TEST_CASE(tcs, check_throw_re);
     ATF_ADD_TEST_CASE(tcs, check_errno);
@@ -1181,8 +1476,10 @@ ATF_INIT_TEST_CASES(tcs)
     ATF_ADD_TEST_CASE(tcs, require);
     ATF_ADD_TEST_CASE(tcs, require_eq);
     ATF_ADD_TEST_CASE(tcs, require_in);
+    ATF_ADD_TEST_CASE(tcs, require_inteq);
     ATF_ADD_TEST_CASE(tcs, require_match);
     ATF_ADD_TEST_CASE(tcs, require_not_in);
+    ATF_ADD_TEST_CASE(tcs, require_streq);
     ATF_ADD_TEST_CASE(tcs, require_throw);
     ATF_ADD_TEST_CASE(tcs, require_throw_re);
     ATF_ADD_TEST_CASE(tcs, require_errno);
