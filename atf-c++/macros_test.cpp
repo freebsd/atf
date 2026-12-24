@@ -9,9 +9,13 @@ extern "C" {
 }
 
 #include <cerrno>
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "atf-c++.hpp"
 #include "atf-c++/detail/fs.hpp"
@@ -31,6 +35,26 @@ create_ctl_file(const char* name)
 {
     ATF_REQUIRE(open(name, O_CREAT | O_WRONLY | O_TRUNC, 0644) != -1);
 }
+
+// Has no out-of-class definition, so binding a reference to it does not link.
+struct static_const {
+    static const int value = 1;
+};
+
+// An operand with comparison operators that take their arguments by value.
+struct by_value {
+    std::string m_value;
+
+    friend bool operator<(by_value lhs, by_value rhs)
+    {
+        return lhs.m_value < rhs.m_value;
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const by_value& v)
+    {
+        return os << v.m_value;
+    }
+};
 
 // ------------------------------------------------------------------------
 // Auxiliary test cases.
@@ -303,6 +327,59 @@ ATF_TEST_CASE_BODY(h_require_eq)
     create_ctl_file("before");
     ATF_REQUIRE_EQ(v1, v2);
     create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_require_comparison);
+ATF_TEST_CASE_HEAD(h_require_comparison)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_require_comparison)
+{
+    const std::string op = get_config_var("op");
+    const long v1 = atf::text::to_type<long>(get_config_var("v1"));
+    const long v2 = atf::text::to_type<long>(get_config_var("v2"));
+    long n1 = v1;
+    long n2 = v2;
+
+    create_ctl_file("before");
+    // The increments expose operands that are evaluated more than once: the
+    // wrong values end up in the failure message or in the checks below.
+    if (op == "ne")
+        ATF_REQUIRE_NE(n1++, n2++);
+    else if (op == "lt")
+        ATF_REQUIRE_LT(n1++, n2++);
+    else if (op == "le")
+        ATF_REQUIRE_LE(n1++, n2++);
+    else if (op == "gt")
+        ATF_REQUIRE_GT(n1++, n2++);
+    else if (op == "ge")
+        ATF_REQUIRE_GE(n1++, n2++);
+    else
+        UNREACHABLE;
+    ATF_REQUIRE_EQ(v1 + 1, n1);
+    ATF_REQUIRE_EQ(v2 + 1, n2);
+    create_ctl_file("after");
+}
+
+ATF_TEST_CASE(h_require_comparison_nan);
+ATF_TEST_CASE_HEAD(h_require_comparison_nan)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_require_comparison_nan)
+{
+    ATF_REQUIRE_LT(std::nan(""), 1.0);
+}
+
+ATF_TEST_CASE(h_require_comparison_by_value);
+ATF_TEST_CASE_HEAD(h_require_comparison_by_value)
+{
+    set_md_var("descr", "Helper test case");
+}
+ATF_TEST_CASE_BODY(h_require_comparison_by_value)
+{
+    ATF_REQUIRE_LT(by_value{ "b" }, by_value{ "a" });
 }
 
 ATF_TEST_CASE(h_require_in);
@@ -1005,6 +1082,128 @@ ATF_TEST_CASE_BODY(require_eq)
     }
 }
 
+ATF_TEST_CASE(require_comparison);
+ATF_TEST_CASE_HEAD(require_comparison)
+{
+    set_md_var("descr",
+               "Tests the ATF_REQUIRE_{NE,LT,LE,GT,GE} macros, including that "
+               "they evaluate their operands once");
+}
+ATF_TEST_CASE_BODY(require_comparison)
+{
+    struct test {
+        const char* op;
+        const char* v1;
+        const char* v2;
+        const char* msg; // NULL if the comparison holds.
+    } *t,
+        tests[] = {
+            { "ne", "1", "2", NULL },
+            { "ne", "2", "2", "!= n2\\+\\+ not met \\(2 != 2\\)" },
+            { "ne", "2", "1", NULL },
+            { "lt", "1", "2", NULL },
+            { "lt", "2", "2", "< n2\\+\\+ not met \\(2 < 2\\)" },
+            { "lt", "2", "1", "< n2\\+\\+ not met \\(2 < 1\\)" },
+            { "le", "1", "2", NULL },
+            { "le", "2", "2", NULL },
+            { "le", "2", "1", "<= n2\\+\\+ not met \\(2 <= 1\\)" },
+            { "gt", "1", "2", "> n2\\+\\+ not met \\(1 > 2\\)" },
+            { "gt", "2", "2", "> n2\\+\\+ not met \\(2 > 2\\)" },
+            { "gt", "2", "1", NULL },
+            { "ge", "1", "2", ">= n2\\+\\+ not met \\(1 >= 2\\)" },
+            { "ge", "2", "2", NULL },
+            { "ge", "2", "1", NULL },
+            { NULL, NULL, NULL, NULL },
+        };
+
+    const atf::fs::path before("before");
+    const atf::fs::path after("after");
+
+    for (t = &tests[0]; t->op != NULL; t++) {
+        atf::tests::vars_map config;
+        config["op"] = t->op;
+        config["v1"] = t->v1;
+        config["v2"] = t->v2;
+
+        std::cout << "Checking " << t->op << " with " << t->v1 << ", " << t->v2
+                  << " and expecting " << (t->msg == NULL ? "true" : "false")
+                  << "\n";
+
+        ATF_TEST_CASE_USE(h_require_comparison);
+        run_h_tc<ATF_TEST_CASE_NAME(h_require_comparison)>(config);
+
+        ATF_REQUIRE(atf::fs::exists(before));
+        if (t->msg == NULL) {
+            ATF_REQUIRE(atf::utils::grep_file("^passed", "result"));
+            ATF_REQUIRE(atf::fs::exists(after));
+            atf::fs::remove(after);
+        } else {
+            const std::string exp_result =
+                std::string("^failed: Line [0-9]+: n1\\+\\+ ") + t->msg + "$";
+            ATF_REQUIRE(atf::utils::grep_file(exp_result, "result"));
+            ATF_REQUIRE(!atf::fs::exists(after));
+        }
+        atf::fs::remove(before);
+    }
+}
+
+ATF_TEST_CASE(require_comparison_nan);
+ATF_TEST_CASE_HEAD(require_comparison_nan)
+{
+    set_md_var("descr",
+               "Tests that an ordering comparison against NaN is a failure");
+}
+ATF_TEST_CASE_BODY(require_comparison_nan)
+{
+    ATF_TEST_CASE_USE(h_require_comparison_nan);
+    run_h_tc<ATF_TEST_CASE_NAME(h_require_comparison_nan)>();
+
+    ATF_REQUIRE(atf::utils::grep_file("^failed: .* < 1\\.0 not met", "result"));
+}
+
+ATF_TEST_CASE(require_comparison_by_value);
+ATF_TEST_CASE_HEAD(require_comparison_by_value)
+{
+    set_md_var("descr",
+               "Tests that the failure message has the operand values when the "
+               "comparison operator takes its arguments by value");
+}
+ATF_TEST_CASE_BODY(require_comparison_by_value)
+{
+    ATF_TEST_CASE_USE(h_require_comparison_by_value);
+    run_h_tc<ATF_TEST_CASE_NAME(h_require_comparison_by_value)>();
+
+    ATF_REQUIRE(atf::utils::grep_file("^failed: .* not met \\(b < a\\)$",
+                                      "result"));
+}
+
+ATF_TEST_CASE(require_comparison_operands);
+ATF_TEST_CASE_HEAD(require_comparison_operands)
+{
+    set_md_var("descr",
+               "Tests the kinds of operands that the comparison macros accept");
+}
+ATF_TEST_CASE_BODY(require_comparison_operands)
+{
+    struct {
+        unsigned int low : 3;
+        unsigned int high : 5;
+    } bits = { 1, 2 };
+    ATF_REQUIRE_LT(bits.low, bits.high);
+
+    ATF_REQUIRE_LT(0, static_const::value);
+
+    const std::unique_ptr<int> ptr(new int(1));
+    ATF_REQUIRE_NE(ptr, std::unique_ptr<int>());
+    ATF_REQUIRE_NE(ptr.get(), nullptr);
+
+    ATF_REQUIRE_LT("a", std::string("b"));
+
+    // The vectors must outlive the comparison.
+    ATF_REQUIRE_LT(std::vector<std::string>(1, "a").front(),
+                   std::vector<std::string>(1, "b").front());
+}
+
 ATF_TEST_CASE(require_in);
 ATF_TEST_CASE_HEAD(require_in)
 {
@@ -1475,6 +1674,10 @@ ATF_INIT_TEST_CASES(tcs)
 
     ATF_ADD_TEST_CASE(tcs, require);
     ATF_ADD_TEST_CASE(tcs, require_eq);
+    ATF_ADD_TEST_CASE(tcs, require_comparison);
+    ATF_ADD_TEST_CASE(tcs, require_comparison_nan);
+    ATF_ADD_TEST_CASE(tcs, require_comparison_by_value);
+    ATF_ADD_TEST_CASE(tcs, require_comparison_operands);
     ATF_ADD_TEST_CASE(tcs, require_in);
     ATF_ADD_TEST_CASE(tcs, require_inteq);
     ATF_ADD_TEST_CASE(tcs, require_match);

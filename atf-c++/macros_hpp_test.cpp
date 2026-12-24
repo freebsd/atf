@@ -91,6 +91,18 @@ atf_require_eq_inside_if(void)
 }
 
 void
+atf_require_comparison_inside_if(void)
+{
+    // Make sure that the comparison macros can be used inside an if
+    // statement that does not have braces.  They all share the same
+    // implementation, so checking one of them is enough.
+    if (true)
+        ATF_REQUIRE_NE(1, 2);
+    else
+        ATF_REQUIRE_NE(1, 2);
+}
+
+void
 atf_require_throw_runtime_error(void)
 {
     // Check that we can pass std::runtime_error to ATF_REQUIRE_THROW.
