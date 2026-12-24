@@ -633,7 +633,7 @@ _atf_run_tc()
     if [ "${__RUNNING_INSIDE_ATF_RUN}" != "internal-yes-value" ]; then
         _atf_warning "Running test cases outside of kyua(1) is unsupported"
         _atf_warning "No isolation nor timeout control is being applied;" \
-            "you may get unexpected failures; see atf-test-case(4)"
+            "you may get unexpected failures; see atf-test-case(7)"
     fi
 
     _atf_parse_head ${_tcname}

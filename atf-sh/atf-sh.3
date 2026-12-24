@@ -128,7 +128,7 @@ atf_init_test_cases() {
 Test cases have an identifier and are composed of three different parts:
 the header, the body and an optional cleanup routine, all of which are
 described in
-.Xr atf-test-case 4 .
+.Xr atf-test-case 7 .
 To define test cases, one can use the
 .Nm atf_test_case
 function, which takes a first parameter specifying the test case's
@@ -369,4 +369,4 @@ atf_check -s exit:0 -o match:"^foo$" -e empty ls
 .Xr atf-check 1 ,
 .Xr atf-sh 1 ,
 .Xr atf-test-program 1 ,
-.Xr atf-test-case 4
+.Xr atf-test-case 7

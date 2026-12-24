@@ -506,7 +506,7 @@ run_tc(tc_vector& tcs, const std::string& tcarg, const atf::fs::path& resfile)
         std::cerr
             << Program_Name
             << ": WARNING: No isolation nor timeout control is being applied; "
-               "you may get unexpected failures; see atf-test-case(4)\n";
+               "you may get unexpected failures; see atf-test-case(7)\n";
     }
 
     switch (fields.second) {

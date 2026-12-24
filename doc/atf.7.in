@@ -70,7 +70,7 @@ programming interface.
 .El
 .Ss Miscellaneous pages
 .Bl -tag -width atfXtestXprogramXXXXX
-.It Xr atf-test-case 4
+.It Xr atf-test-case 7
 Generic description of test cases, independent of the language they are
 implemented in.
 .It Xr atf-test-program 1
