@@ -1,8 +1,9 @@
-.\" Copyright (c) 2008 The NetBSD Foundation, Inc.
+.\" Copyright (c) 2008-2017 The NetBSD Foundation, Inc.
+.\" Copyright (c) 2020-2026 The FreeBSD Foundation, Inc.
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-2-Clause
-.Dd November 16, 2026
+.Dd December 23, 2026
 .Dt ATF-C 3
 .Os
 .Sh NAME
@@ -11,28 +12,28 @@
 .Nm ATF_CHECK_MSG ,
 .Nm ATF_CHECK_EQ ,
 .Nm ATF_CHECK_EQ_MSG ,
+.Nm ATF_CHECK_ERRNO ,
+.Nm ATF_CHECK_INTEQ ,
+.Nm ATF_CHECK_INTEQ_MSG ,
 .Nm ATF_CHECK_MATCH ,
 .Nm ATF_CHECK_MATCH_MSG ,
 .Nm ATF_CHECK_STREQ ,
 .Nm ATF_CHECK_STREQ_MSG ,
 .Nm ATF_CHECK_WCSEQ ,
 .Nm ATF_CHECK_WCSEQ_MSG ,
-.Nm ATF_CHECK_INTEQ ,
-.Nm ATF_CHECK_INTEQ_MSG ,
-.Nm ATF_CHECK_ERRNO ,
 .Nm ATF_REQUIRE ,
 .Nm ATF_REQUIRE_MSG ,
 .Nm ATF_REQUIRE_EQ ,
 .Nm ATF_REQUIRE_EQ_MSG ,
+.Nm ATF_REQUIRE_ERRNO ,
+.Nm ATF_REQUIRE_INTEQ ,
+.Nm ATF_REQUIRE_INTEQ_MSG ,
 .Nm ATF_REQUIRE_MATCH ,
 .Nm ATF_REQUIRE_MATCH_MSG ,
 .Nm ATF_REQUIRE_STREQ ,
 .Nm ATF_REQUIRE_STREQ_MSG ,
 .Nm ATF_REQUIRE_WCSEQ ,
 .Nm ATF_REQUIRE_WCSEQ_MSG ,
-.Nm ATF_REQUIRE_INTEQ ,
-.Nm ATF_REQUIRE_INTEQ_MSG ,
-.Nm ATF_REQUIRE_ERRNO ,
 .Nm ATF_TC ,
 .Nm ATF_TC_BODY ,
 .Nm ATF_TC_BODY_NAME ,
@@ -85,28 +86,28 @@
 .Fn ATF_CHECK_MSG "expression" "fail_msg_fmt" ...
 .Fn ATF_CHECK_EQ "expected_expression" "actual_expression"
 .Fn ATF_CHECK_EQ_MSG "expected_expression" "actual_expression" "fail_msg_fmt" ...
+.Fn ATF_CHECK_ERRNO "expected_errno" "bool_expression"
+.Fn ATF_CHECK_INTEQ "expected_int" "actual_int"
+.Fn ATF_CHECK_INTEQ_MSG "expected_int" "actual_int" "fail_msg_fmt" ...
 .Fn ATF_CHECK_MATCH "regexp" "string"
 .Fn ATF_CHECK_MATCH_MSG "regexp" "string" "fail_msg_fmt" ...
 .Fn ATF_CHECK_STREQ "expected_string" "actual_string"
 .Fn ATF_CHECK_STREQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_CHECK_WCSEQ "expected_string" "actual_string"
 .Fn ATF_CHECK_WCSEQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
-.Fn ATF_CHECK_INTEQ "expected_int" "actual_int"
-.Fn ATF_CHECK_INTEQ_MSG "expected_int" "actual_int" "fail_msg_fmt" ...
-.Fn ATF_CHECK_ERRNO "expected_errno" "bool_expression"
 .Fn ATF_REQUIRE "expression"
 .Fn ATF_REQUIRE_MSG "expression" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_EQ "expected_expression" "actual_expression"
 .Fn ATF_REQUIRE_EQ_MSG "expected_expression" "actual_expression" "fail_msg_fmt" ...
+.Fn ATF_REQUIRE_ERRNO "expected_errno" "bool_expression"
+.Fn ATF_REQUIRE_INTEQ "expected_int" "actual_int"
+.Fn ATF_REQUIRE_INTEQ_MSG "expected_int" "actual_int" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_MATCH "regexp" "string"
 .Fn ATF_REQUIRE_MATCH_MSG "regexp" "string" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_STREQ "expected_string" "actual_string"
 .Fn ATF_REQUIRE_STREQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_WCSEQ "expected_string" "actual_string"
 .Fn ATF_REQUIRE_WCSEQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
-.Fn ATF_REQUIRE_INTEQ "expected_int" "actual_int"
-.Fn ATF_REQUIRE_INTEQ_MSG "expected_int" "actual_int" "fail_msg_fmt" ...
-.Fn ATF_REQUIRE_ERRNO "expected_errno" "bool_expression"
 .\" NOLINTEND
 .Fn ATF_TC "name"
 .Fn ATF_TC_BODY "name" "tc"
@@ -611,7 +612,7 @@ observed string in the second parameter.
 .Fn ATF_CHECK_INTEQ_MSG ,
 .Fn ATF_REQUIRE_INTEQ
 and
-.Fn ATF_REQUIRE_INTQ_MSG
+.Fn ATF_REQUIRE_INTEQ_MSG
 take two integers and fail if the two are not equal.
 The common style is to put the expected integer in the first parameter and the
 observed integer in the second parameter.
@@ -872,6 +873,20 @@ ATF_TC_HEAD(known_bug, tc)
 ATF_TC_BODY(known_bug, tc)
 {
     atf_tc_expect_fail("See bug number foo/bar");
+    ATF_REQUIRE_EQ_MSG(3, 1 + 1,
+        "this exits immediately; the next line is never reached.");
+    abort(); /* NOTREACHED */
+}
+
+ATF_TC(known_bug2);
+ATF_TC_HEAD(known_bug2, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Reproduces another known bug");
+}
+ATF_TC_BODY(known_bug2, tc)
+{
+    atf_tc_expect_fail("See bug number foo/bar");
     ATF_CHECK_EQ(3, 1 + 1);
     atf_tc_expect_pass();
     ATF_CHECK_EQ(3, 1 + 2);
@@ -883,6 +898,7 @@ ATF_TP_ADD_TCS(tp)
     ATF_TP_ADD_TC(tp, string_formatting);
     ATF_TP_ADD_TC(tp, open_failure);
     ATF_TP_ADD_TC(tp, known_bug);
+    ATF_TP_ADD_TC(tp, known_bug2);
 
     return atf_no_error();
 }
