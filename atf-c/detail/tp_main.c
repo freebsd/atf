@@ -478,7 +478,7 @@ run_tc(const atf_tp_t* tp, struct params* p, int* exitcode)
             0) {
         print_warning("Running test cases outside of kyua(1) is unsupported");
         print_warning("No isolation nor timeout control is being applied; you "
-                      "may get unexpected failures; see atf-test-case(4)");
+                      "may get unexpected failures; see atf-test-case(7)");
     }
 
     switch (p->m_tcpart) {
