@@ -23,8 +23,13 @@
 .Nm ATF_REQUIRE ,
 .Nm ATF_REQUIRE_EQ ,
 .Nm ATF_REQUIRE_ERRNO ,
+.Nm ATF_REQUIRE_GE ,
+.Nm ATF_REQUIRE_GT ,
 .Nm ATF_REQUIRE_IN ,
+.Nm ATF_REQUIRE_LE ,
+.Nm ATF_REQUIRE_LT ,
 .Nm ATF_REQUIRE_MATCH ,
+.Nm ATF_REQUIRE_NE ,
 .Nm ATF_REQUIRE_NOT_IN ,
 .Nm ATF_REQUIRE_THROW ,
 .Nm ATF_REQUIRE_THROW_RE ,
@@ -70,9 +75,14 @@
 .Fn ATF_REQUIRE "expression"
 .Fn ATF_REQUIRE_EQ "expected_expression" "actual_expression"
 .Fn ATF_REQUIRE_ERRNO "expected_errno" "bool_expression"
+.Fn ATF_REQUIRE_GE "lhs_expression" "rhs_expression"
+.Fn ATF_REQUIRE_GT "lhs_expression" "rhs_expression"
 .Fn ATF_REQUIRE_IN "element" "collection"
 .Fn ATF_REQUIRE_INTEQ "expected_int" "actual_int"
+.Fn ATF_REQUIRE_LE "lhs_expression" "rhs_expression"
+.Fn ATF_REQUIRE_LT "lhs_expression" "rhs_expression"
 .Fn ATF_REQUIRE_MATCH "regexp" "string_expression"
+.Fn ATF_REQUIRE_NE "lhs_expression" "rhs_expression"
 .Fn ATF_REQUIRE_NOT_IN "element" "collection"
 .Fn ATF_REQUIRE_STREQ "expected_string" "actual_string"
 .Fn ATF_REQUIRE_THROW "expected_exception" "statement"
@@ -450,6 +460,25 @@ Use
 and
 .Fn ATF_REQUIRE_STREQ
 instead, respectively.
+.Pp
+.Fn ATF_REQUIRE_NE ,
+.Fn ATF_REQUIRE_LT ,
+.Fn ATF_REQUIRE_LE ,
+.Fn ATF_REQUIRE_GT
+and
+.Fn ATF_REQUIRE_GE
+take two expressions and raise a failure unless the first one is,
+respectively, not equal to, less than, less than or equal to, greater than, or
+greater than or equal to the second one.
+Each expression is evaluated exactly once, and both values are printed on
+failure.
+The values are compared using their own types, so use
+.Dv nullptr
+instead of
+.Dv NULL
+when comparing pointers, and an unsigned constant such as
+.Li 0U
+when comparing against an unsigned value.
 .Pp
 .Fn ATF_CHECK_IN
 and

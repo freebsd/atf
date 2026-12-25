@@ -10,6 +10,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string> // std::string
+#include <type_traits>
 #include <vector>
 
 // clang-format: off
@@ -91,6 +92,59 @@
         }                                                         \
     } while (false)
 
+namespace atf {
+namespace tests {
+namespace detail {
+
+// Scalars are passed by value so that bit-fields and static const members
+// without an out-of-class definition can be compared.  Arrays decay to
+// pointers, as they would in the bare expression.
+template <typename T,
+          typename std::enable_if<std::is_scalar<T>::value, int>::type = 0>
+T
+operand(T value)
+{
+    return value;
+}
+
+template <
+    typename T,
+    typename std::enable_if<
+        !std::is_scalar<T>::value && !std::is_array<T>::value, int>::type = 0>
+const T&
+operand(const T& value)
+{
+    return value;
+}
+
+template <typename Compare, typename L, typename R>
+void
+require_comparison(const Compare& compare, const L& lhs, const R& rhs,
+                   const char* lhs_expr, const char* op, const char* rhs_expr,
+                   const int line)
+{
+    if (!compare(lhs, rhs)) {
+        std::ostringstream ss;
+        ss << "Line " << line << ": " << lhs_expr << " " << op << " "
+           << rhs_expr << " not met (" << lhs << " " << op << " " << rhs << ")";
+        tc::fail(ss.str());
+    }
+}
+
+} // namespace detail
+} // namespace tests
+} // namespace atf
+
+// Do not bind the operands to local references here.  For an operand such as
+// f().front(), the object it refers to is gone once the full-expression ends.
+#define ATFU_REQUIRE_COMPARISON(lhs, lhs_expr, op, rhs, rhs_expr)           \
+    atf::tests::detail::require_comparison(                                 \
+        [](const auto& atfu_lhs, const auto& atfu_rhs) {                    \
+            return static_cast<bool>(atfu_lhs op atfu_rhs);                 \
+        },                                                                  \
+        atf::tests::detail::operand(lhs), atf::tests::detail::operand(rhs), \
+        lhs_expr, #op, rhs_expr, __LINE__)
+
 #define ATF_REQUIRE(expression)                                   \
     do {                                                          \
         if (expression) {                                         \
@@ -123,6 +177,21 @@
             atf::tests::tc::fail(atfu_ss.str());                \
         }                                                       \
     } while (false)
+
+#define ATF_REQUIRE_NE(lhs, rhs) \
+    ATFU_REQUIRE_COMPARISON((lhs), #lhs, !=, (rhs), #rhs)
+
+#define ATF_REQUIRE_LT(lhs, rhs) \
+    ATFU_REQUIRE_COMPARISON((lhs), #lhs, <, (rhs), #rhs)
+
+#define ATF_REQUIRE_LE(lhs, rhs) \
+    ATFU_REQUIRE_COMPARISON((lhs), #lhs, <=, (rhs), #rhs)
+
+#define ATF_REQUIRE_GT(lhs, rhs) \
+    ATFU_REQUIRE_COMPARISON((lhs), #lhs, >, (rhs), #rhs)
+
+#define ATF_REQUIRE_GE(lhs, rhs) \
+    ATFU_REQUIRE_COMPARISON((lhs), #lhs, >=, (rhs), #rhs)
 
 #define ATF_CHECK_INTEQ(expected, actual)                         \
     do {                                                          \
