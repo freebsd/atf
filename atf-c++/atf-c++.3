@@ -208,7 +208,7 @@ described in
 .Xr atf-test-case 7 .
 To define test cases, one can use the
 .Fn ATF_TEST_CASE ,
-.Fn ATF_TEST_CASE_WITH_CLEANUP
+.Fn ATF_TEST_CASE_WITH_CLEANUP ,
 or the
 .Fn ATF_TEST_CASE_WITHOUT_HEAD
 macros, which take a single parameter specifying the test case's
@@ -231,7 +231,7 @@ Later on, one must define the three parts of the body by means of three
 functions.
 Their headers are given by the
 .Fn ATF_TEST_CASE_HEAD ,
-.Fn ATF_TEST_CASE_BODY
+.Fn ATF_TEST_CASE_BODY ,
 and
 .Fn ATF_TEST_CASE_CLEANUP
 macros, all of which take the test case's name.
