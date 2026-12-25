@@ -80,7 +80,8 @@
 
 #define ATF_REQUIRE(expression)                                   \
     do {                                                          \
-        if (!(expression)) {                                      \
+        if (expression) {                                         \
+        } else {                                                  \
             std::ostringstream atfu_ss;                           \
             atfu_ss << "Line " << __LINE__ << ": " << #expression \
                     << " not met";                                \
