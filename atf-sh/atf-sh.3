@@ -1,8 +1,9 @@
-.\" Copyright (c) 2008 The NetBSD Foundation, Inc.
+.\" Copyright (c) 2008-2017 The NetBSD Foundation, Inc.
+.\" Copyright (c) 2017-2026 The FreeBSD Foundation, Inc.
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-2-Clause
-.Dd May 11, 2025
+.Dd December 13, 2026
 .Dt ATF-SH 3
 .Os
 .Sh NAME
@@ -22,7 +23,9 @@
 .Nm atf_get ,
 .Nm atf_get_srcdir ,
 .Nm atf_pass ,
+.Nm atf_require_feature ,
 .Nm atf_require_kmod ,
+.Nm atf_require_os ,
 .Nm atf_require_prog ,
 .Nm atf_set ,
 .Nm atf_skip ,
@@ -68,8 +71,12 @@
 .Qq var_name
 .Nm atf_get_srcdir
 .Nm atf_pass
+.Nm atf_require_feature
+.Qq feature_name
 .Nm atf_require_kmod
 .Qq kmod_name
+.Nm atf_require_os
+.Qq os_name
 .Nm atf_require_prog
 .Qq prog_name
 .Nm atf_set
@@ -185,6 +192,18 @@ function.
 It is interesting to note that this can be used inside
 .Nm atf_init_test_cases
 to silently include additional helper files from the source directory.
+.Ss Requiring OS features
+Aside from the
+.Va require.features
+meta-data variable available in the header only, one can also check for
+additional OS features in the test case's body by using the
+.Nm atf_require_feature
+function, which takes the name of a single OS feature.
+If the required OS feature is not found, the test case will be automatically
+skipped.
+.Pp
+This support is only available on
+.Fx .
 .Ss Requiring kernel modules
 Aside from the
 .Va require.kmods
@@ -192,7 +211,20 @@ meta-data variable available in the header only, one can also check for
 additional kernel modules in the test case's body by using the
 .Nm atf_require_kmod
 function, which takes the name of a single kernel module.
-If it is not found, the test case will be automatically skipped.
+If the required kernel module is not found, the test case will be automatically
+skipped.
+.Pp
+This support is only available on
+.Fx .
+.Ss Requiring operating systems
+Aside from the
+.Va require.os
+meta-data variable available in the header only, one can also check whether or
+not the test is running on the targeted operating system by using the
+.Nm atf_require_os
+function, which takes the name of the desired targeted operating system.
+If the test is not running on the targeted operating system, the test case will
+be automatically skipped.
 .Ss Requiring programs
 Aside from the
 .Va require.progs
@@ -201,7 +233,8 @@ additional programs in the test case's body by using the
 .Nm atf_require_prog
 function, which takes the base name or full path of a single binary.
 Relative paths are forbidden.
-If it is not found, the test case will be automatically skipped.
+If the required program is not found, the test case will be automatically
+skipped.
 .Ss Test case finalization
 The test case finalizes either when the body reaches its end, at which
 point the test is assumed to have

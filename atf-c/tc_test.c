@@ -160,6 +160,35 @@ ATF_TC_BODY(config, tcin)
 }
 
 #if defined(__FreeBSD__)
+ATF_TC(require_feature_basic);
+ATF_TC_HEAD(require_feature_basic, tc)
+{
+    atf_tc_set_md_var(
+        tc, "descr",
+        "atf_require_feature: ensures that a test continues if the target OS "
+        "feature is found.");
+}
+ATF_TC_BODY(require_feature_basic, tc)
+{
+#if 0
+    atf_tc_require_feature("kernel");
+#endif
+}
+
+ATF_TC(require_feature_negative);
+ATF_TC_HEAD(require_feature_negative, tc)
+{
+    atf_tc_set_md_var(
+        tc, "descr",
+        "atf_require_feature: skips test if the target OS feature is not "
+        "found.");
+}
+ATF_TC_BODY(require_feature_negative, tc)
+{
+    atf_tc_expect_fail("This should fail.");
+    atf_tc_require_feature("nonexistent");
+}
+
 ATF_TC(require_kmod_basic);
 ATF_TC_HEAD(require_kmod_basic, tc)
 {
@@ -188,6 +217,34 @@ ATF_TC_BODY(require_kmod_negative, tc)
     atf_tc_require_kmod("nonexistent");
 }
 #endif
+
+ATF_TC(require_os_basic);
+ATF_TC_HEAD(require_os_basic, tc)
+{
+    atf_tc_set_md_var(
+        tc, "descr",
+        "atf_require_os: ensures that a test continues if it is running on "
+        "the targeted OS.");
+}
+ATF_TC_BODY(require_os_basic, tc)
+{
+#if 0
+    atf_tc_require_os("kernel");
+#endif
+}
+
+ATF_TC(require_os_negative);
+ATF_TC_HEAD(require_os_negative, tc)
+{
+    atf_tc_set_md_var(
+        tc, "descr",
+        "atf_require_os: skips test if it is not running on the targeted OS.");
+}
+ATF_TC_BODY(require_os_negative, tc)
+{
+    atf_tc_expect_fail("This should fail.");
+    atf_tc_require_os("nonexistent");
+}
 
 ATF_TC(require_prog_absolute);
 ATF_TC_HEAD(require_prog_absolute, tc)
@@ -263,9 +320,13 @@ ATF_TP_ADD_TCS(tp)
     ATF_TP_ADD_TC(tp, vars);
     ATF_TP_ADD_TC(tp, config);
 #if defined(__FreeBSD__)
+    ATF_TP_ADD_TC(tp, require_feature_basic);
+    ATF_TP_ADD_TC(tp, require_feature_negative);
     ATF_TP_ADD_TC(tp, require_kmod_basic);
     ATF_TP_ADD_TC(tp, require_kmod_negative);
 #endif
+    ATF_TP_ADD_TC(tp, require_os_basic);
+    ATF_TP_ADD_TC(tp, require_os_negative);
     ATF_TP_ADD_TC(tp, require_prog_absolute);
     ATF_TP_ADD_TC(tp, require_prog_negative_absolute);
     ATF_TP_ADD_TC(tp, require_prog_negative_nonabsolute);
