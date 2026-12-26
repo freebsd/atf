@@ -65,6 +65,7 @@
 .Nm atf_tc_pass ,
 .Nm atf_tc_require_feature ,
 .Nm atf_tc_require_kmod ,
+.Nm atf_tc_require_os ,
 .Nm atf_tc_require_prog ,
 .Nm atf_tc_skip ,
 .Nm atf_utils_cat_file ,
@@ -214,6 +215,10 @@
 .Ft void
 .Fo atf_tc_require_kmod
 .Fa "const char *kmod"
+.Fc
+.Ft void
+.Fo atf_tc_require_os
+.Fa "const char *os_name"
 .Fc
 .Ft void
 .Fo atf_tc_require_prog
@@ -452,6 +457,15 @@ function, which takes the name of a single kernel module.
 If the required kernel module is not found, the test case will skipped.
 This support is only available on
 .Fx .
+.Ss Requiring operating systems
+Aside from the
+.Va require.os
+meta-data variable available in the header only, one can also check for
+additional kernel modules in the test case's body by using the
+.Fn atf_tc_require_os
+function, which takes the name of the targeted operating system.
+If the test is not being run on the required operating system, the test case
+will skipped.
 .Ss Requiring programs
 Aside from the
 .Va require.progs

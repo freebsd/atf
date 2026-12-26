@@ -65,7 +65,7 @@ detail::atf_tp_writer::atf_tp_writer(std::ostream& os) :
     m_os(os),
     m_is_first(true)
 {
-    m_os << "Content-Type: application/X-atf-tp; version=\"1\"\n\n";
+    m_os << "Content-Type: application/X-atf-tp; version=\"2\"\n\n";
 }
 
 void
@@ -293,6 +293,12 @@ void
 impl::tc::require_kmod(const std::string& kmod) const
 {
     atf_tc_require_kmod(kmod.c_str());
+}
+
+void
+impl::tc::require_os(const std::string& os_name) const
+{
+    atf_tc_require_os(os_name.c_str());
 }
 
 void
