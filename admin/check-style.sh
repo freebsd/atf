@@ -91,6 +91,7 @@ find_sources() {
               -name "*.m4" -o \
               -name "*.sh" \
            \) -a \( \
+              \! -path "*/atf.7" -a \
               \! -path "*/atf-[0-9]*" -a \
               \! -path "*autom4te*" -a \
               \! -path "*externals*" -a \
