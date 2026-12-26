@@ -147,6 +147,13 @@ atf-sh/normalize_test: $(srcdir)/atf-sh/normalize_test.sh
 	$(AM_V_GEN)src="$(srcdir)/atf-sh/normalize_test.sh"; \
 	dst="atf-sh/normalize_test"; $(BUILD_SH_TP)
 
+tests_atf_sh_SCRIPTS += atf-sh/os_test
+CLEANFILES += atf-sh/os_test
+EXTRA_DIST += atf-sh/os_test.sh
+atf-sh/os_test: $(srcdir)/atf-sh/os_test.sh
+	$(AM_V_GEN)src="$(srcdir)/atf-sh/os_test.sh"; \
+	dst="atf-sh/os_test"; $(BUILD_SH_TP)
+
 tests_atf_sh_SCRIPTS += atf-sh/tc_test
 CLEANFILES += atf-sh/tc_test
 EXTRA_DIST += atf-sh/tc_test.sh

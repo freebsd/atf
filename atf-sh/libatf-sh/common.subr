@@ -360,6 +360,27 @@ atf_require_kmod()
 }
 
 #
+# atf_require_os os_name
+#
+atf_require_os()
+{
+    local _os_name="${1}"
+
+    if ! _atf_require_os "${_os_name}"; then
+        atf_skip "The test is not running on the required OS (${1})"
+    fi
+}
+
+_atf_require_os()
+{
+    local running_os="$(uname | tr '[:upper:]' '[:lower:]')"
+    if [ "${_os_name}" = "${running_os}" ]; then
+        return 0
+    fi
+    return 1
+}
+
+#
 # atf_require_prog prog
 #
 #   Checks that the given program name (either provided as an absolute

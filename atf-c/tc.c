@@ -34,6 +34,7 @@
 #endif
 #include <sys/stat.h>
 #include <sys/uio.h>
+#include <sys/utsname.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -109,6 +110,7 @@ static void errno_test(struct context*, const char*, const size_t, const int,
                        void (*)(struct context*, atf_dynstr_t*));
 static atf_error_t check_feature(struct context*, const char*);
 static atf_error_t check_kmod(struct context*, const char*);
+static atf_error_t check_os(struct context*, const char*);
 static atf_error_t check_prog_in_dir(const char*, void*);
 static atf_error_t check_prog(struct context*, const char*);
 
@@ -562,6 +564,30 @@ check_feature(struct context* ctx, const char* kmod ATF_DEFS_ATTRIBUTE_UNUSED)
 }
 #endif
 
+static atf_error_t
+check_os(struct context* ctx, const char* os_name)
+{
+    struct utsname buf;
+    atf_dynstr_t reason;
+
+    if (uname(&buf) != 0) {
+        format_reason_fmt(&reason, NULL, 0,
+                          "Calling uname to determine OS name failed");
+    } else {
+        if (strcasecmp(buf.sysname, os_name) == 0)
+            goto done;
+        else {
+            format_reason_fmt(&reason, NULL, 0,
+                              "The test is not being run on a required OS: %s",
+                              os_name);
+        }
+    }
+    fail_requirement(ctx, &reason);
+
+done:
+    return atf_no_error();
+}
+
 struct prog_found_pair {
     const char* prog;
     bool found;
@@ -945,6 +971,7 @@ static void _atf_tc_fail_requirement(struct context*, const char*, const size_t,
 static void _atf_tc_pass(struct context*) ATF_DEFS_ATTRIBUTE_NORETURN;
 static void _atf_tc_require_feature(struct context*, const char*);
 static void _atf_tc_require_kmod(struct context*, const char*);
+static void _atf_tc_require_os(struct context*, const char*);
 static void _atf_tc_require_prog(struct context*, const char*);
 static void _atf_tc_skip(struct context*, const char*,
                          va_list) ATF_DEFS_ATTRIBUTE_NORETURN;
@@ -1033,6 +1060,12 @@ static void
 _atf_tc_require_kmod(struct context* ctx, const char* kmod)
 {
     check_fatal_error(check_kmod(ctx, kmod));
+}
+
+static void
+_atf_tc_require_os(struct context* ctx, const char* os_name)
+{
+    check_fatal_error(check_os(ctx, os_name));
 }
 
 static void
@@ -1299,6 +1332,14 @@ atf_tc_require_kmod(const char* kmod)
     PRE(Current.tc != NULL);
 
     _atf_tc_require_kmod(&Current, kmod);
+}
+
+void
+atf_tc_require_os(const char* os_name)
+{
+    PRE(Current.tc != NULL);
+
+    _atf_tc_require_os(&Current, os_name);
 }
 
 void

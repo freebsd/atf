@@ -25,6 +25,7 @@
 .Nm atf_pass ,
 .Nm atf_require_feature ,
 .Nm atf_require_kmod ,
+.Nm atf_require_os ,
 .Nm atf_require_prog ,
 .Nm atf_set ,
 .Nm atf_skip ,
@@ -74,6 +75,8 @@
 .Qq feature_name
 .Nm atf_require_kmod
 .Qq kmod_name
+.Nm atf_require_os
+.Qq os_name
 .Nm atf_require_prog
 .Qq prog_name
 .Nm atf_set
@@ -213,6 +216,15 @@ skipped.
 .Pp
 This support is only available on
 .Fx .
+.Ss Requiring operating systems
+Aside from the
+.Va require.os
+meta-data variable available in the header only, one can also check whether or
+not the test is running on the targeted operating system by using the
+.Nm atf_require_os
+function, which takes the name of the desired targeted operating system.
+If the test is not running on the targeted operating system, the test case will
+be automatically skipped.
 .Ss Requiring programs
 Aside from the
 .Va require.progs

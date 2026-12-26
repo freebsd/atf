@@ -62,6 +62,7 @@ protected:
 
     void require_feature(const std::string&) const;
     void require_kmod(const std::string&) const;
+    void require_os(const std::string&) const;
     void require_prog(const std::string&) const;
 
     friend struct tc_impl;

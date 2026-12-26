@@ -296,6 +296,12 @@ impl::tc::require_kmod(const std::string& kmod) const
 }
 
 void
+impl::tc::require_os(const std::string& os_name) const
+{
+    atf_tc_require_os(os_name.c_str());
+}
+
+void
 impl::tc::require_prog(const std::string& prog) const
 {
     atf_tc_require_prog(prog.c_str());
