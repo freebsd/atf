@@ -92,6 +92,7 @@ find_sources() {
               -name "*.sh" \
            \) -a \( \
               \! -path "*/atf-[0-9]*" -a \
+              \! -path "*/atf.7" -a \
               \! -path "*autom4te*" -a \
               \! -path "*externals*" -a \
               -type f -a \

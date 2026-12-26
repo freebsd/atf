@@ -32,13 +32,12 @@ name: Make distcheck
     push:
     workflow_dispatch:
 
+env:
+    PREFIX: ${{ github.workspace }}/root
+    PROJECT_SRCDIR: ${{ github.workspace }}/project-src
+
 permissions:
     contents: read
-
-env:
-    ATF_SRCDIR: ${{ github.workspace }}/atf-src
-    PREFIX: ${{ github.workspace }}/root
-    PROJECT_SRCDIR: ${{ github.workspace }}/atf-src
 
 jobs:
     GitHub-hosted:
@@ -92,6 +91,7 @@ jobs:
                           - libtool
                           - llvm@22
                           - pkgconf
+                      build-dependencies-from-source: false
                     - os: ubuntu-24.04
                       toolchain:
                           compiler: gcc-14
@@ -108,9 +108,12 @@ jobs:
                           - autoconf
                           - automake
                           - gcc-14
-                          - kyua
                           - libtool
+                          - lua5.4
+                          - liblua5.4-dev
                           - pkgconf
+                          - libsqlite3-dev
+                      build-dependencies-from-source: true
                     - os: ubuntu-26.04
                       toolchain:
                           compiler: clang-22
@@ -127,28 +130,19 @@ jobs:
                           - autoconf
                           - automake
                           - clang-22
-                          - kyua
                           - libclang-rt-22-dev  # sanitizer libs
                           - libtool
                           - llvm-22
+                          - lua5.4
+                          - liblua5.4-dev
                           - pkgconf
+                          - libsqlite3-dev
+                      build-dependencies-from-source: true
                 sanitize:
                     - []
                     - ["asan", "lsan", "ubsan"]
 
         steps:
-            - name: Checking out .github for composite action
-              uses: actions/checkout@v7
-              with:
-                  fetch-depth: 1
-                  sparse-checkout: |
-                      .github
-
-            - name: Checking out source (ATF)
-              uses: actions/checkout@v7
-              with:
-                  path: "${{ env.ATF_SRCDIR }}"
-
             - name: Install base dependencies (macOS)
               if: runner.os == 'macOS'
               run: |
@@ -166,7 +160,17 @@ jobs:
                       --no-install-recommends install \
                       ${{ join(matrix.pkgs, ' ') }}
 
-            - uses: ./.github/actions/distcheck
+            - name: Checking out Project source
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 10
+                  path: project-src
+
+            - uses: ./project-src/.github/actions/distcheck/prepare
+              timeout-minutes: 30
+              if: ${{ matrix.build-dependencies-from-source }}
+
+            - uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
               with:
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
@@ -205,14 +209,14 @@ jobs:
                           - autoconf
                           - automake
                           - git
-                          # kyua is distributed in the FreeBSD-tests package
-                          # on 14.x.
-                          - FreeBSD-tests
                           - libtool
                           - llvm22
+                          - lua55
                           - m4
                           - pkgconf
+                          - sqlite3
                           - sudo
+                      build-dependencies-from-source: true
                       release: 14.5
                     - toolchain:
                           compiler: clang-22
@@ -231,10 +235,12 @@ jobs:
                           - git
                           - libtool
                           - llvm22
+                          - lua55
                           - m4
                           - pkgconf
+                          - sqlite3
                           - sudo
-                          - FreeBSD-kyua
+                      build-dependencies-from-source: true
                       release: 15.1
                 release:
                     - 14.5
@@ -245,33 +251,29 @@ jobs:
                     - ["asan", "ubsan"]
 
         steps:
-            - name: Checking out .github for composite action
+            - name: Checking out Project source
               uses: actions/checkout@v7
               with:
-                  fetch-depth: 1
-                  sparse-checkout: |
-                      .github
-
-            - name: Checking out source (ATF)
-              uses: actions/checkout@v7
-              with:
-                  path: "${{ env.ATF_SRCDIR }}"
+                  fetch-depth: 10
+                  path: project-src
 
             - name: Start FreeBSD ${{ matrix.release }} VM
               # yamllint disable-line rule:line-length
               uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b  # v1.6.0
               with:
                   # yamllint disable rule:line-length
-                  envs: 'ATF_SRCDIR PREFIX PROJECT_SRCDIR AR CC CPP CXX NM OBJDUMP RANLIB STRIP JOB_NAME'
-                  # yamllint enable rule:line-length
+                  envs: 'ATF_SRCDIR KYUA_SRCDIR LUTOK_SRCDIR PREFIX PROJECT_SRCDIR AR CC CPP CXX NM OBJDUMP RANLIB STRIP JOB_NAME'
                   prepare: |
-                      cd "${ATF_SRCDIR}"
-                      admin/ci-build/00_prepare_freebsd_image.sh
+                      if [ "${{ matrix.build-dependencies-from-source }}" != true ]; then
+                          cd "${PROJECT_SRCDIR}"
+                          admin/ci-build/00_prepare_freebsd_image.sh
+                      fi
                       pkg update
                       pkg install -y ${{ join(matrix.pkgs, ' ') }}
                       # Set up sudo no password for :wheel.
                       echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' > \
                           /usr/local/etc/sudoers.d/wheel-no-password
+                  # yamllint enable rule:line-length
                   release: "${{ matrix.release }}"
                   # NB: I tried nfs (failed when running chflags) and sshfs
                   # (could not find files/directories when running configure)
@@ -281,11 +283,17 @@ jobs:
                   sync: rsync
                   sync-time: true
 
-            - uses: ./.github/actions/distcheck
+            - uses: ./project-src/.github/actions/distcheck/prepare
+              timeout-minutes: 30
+              if: ${{ matrix.build-dependencies-from-source }}
+              with:
+                  shell: freebsd {0}
+
+            - uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
               with:
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
-                  shell: "freebsd {0}"
+                  shell: freebsd {0}
 
     NetBSD:
         # yamllint disable rule:line-length
@@ -324,9 +332,13 @@ jobs:
                           - git
                           - kyua
                           - libtool
+                          - lua54
+                          - lutok
                           - m4
                           - pkgconf
+                          - sqlite3
                           - sudo
+                      build-dependencies-from-source: true
                       release: 11.0
                 release:
                     - 11.0
@@ -337,23 +349,16 @@ jobs:
                     # - ["ubsan"]
 
         steps:
-            - name: Checking out .github for composite action
+            - name: Checking out Project source
               uses: actions/checkout@v7
               with:
-                  fetch-depth: 1
-                  sparse-checkout: |
-                      .github
-
-            - name: Checking out source (ATF)
-              uses: actions/checkout@v7
-              with:
-                  path: "${{ env.ATF_SRCDIR }}"
+                  path: project-src
 
             - name: Start NetBSD ${{ matrix.release }} VM
               # yamllint disable rule:line-length
               uses: vmactions/netbsd-vm@20ee93a005c9fc78743e6e05269f4cb023b87413  # v1.5.0
               with:
-                  envs: 'ATF_SRCDIR PROJECT_SRCDIR PREFIX CC CPP CXX NM OBJDUMP RANLIB STRIP JOB_NAME'
+                  envs: 'ATF_SRCDIR KYUA_SRCDIR LUTOK_SRCDIR PROJECT_SRCDIR PREFIX CC CPP CXX NM OBJDUMP RANLIB STRIP JOB_NAME'
                   prepare: |
                       # Instructions for setting up pkgsrc gleaned from
                       # https://www.pkgsrc.org .
@@ -376,8 +381,14 @@ jobs:
                   sync-time: true
                   # yamllint enable rule:line-length
 
-            - uses: ./.github/actions/distcheck
+            - uses: ./project-src/.github/actions/distcheck/prepare
+              timeout-minutes: 30
+              if: ${{ matrix.build-dependencies-from-source }}
+              with:
+                  shell: netbsd {0}
+
+            - uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
               with:
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
-                  shell: "netbsd {0}"
+                  shell: netbsd {0}
