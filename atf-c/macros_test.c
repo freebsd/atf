@@ -46,6 +46,13 @@
 #include "atf-c/macros.h"
 
 /* ---------------------------------------------------------------------
+ * Constants.
+ * --------------------------------------------------------------------- */
+
+static const void* null = 0;
+static const void* notnull = &null;
+
+/* ---------------------------------------------------------------------
  * Auxiliary functions.
  * --------------------------------------------------------------------- */
 
@@ -104,6 +111,14 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_CHECK_HEAD_NAME(id)        ATF_TC_HEAD_NAME(h_check_##id)
 #define H_CHECK_BODY_NAME(id)        ATF_TC_BODY_NAME(h_check_##id)
 #define H_CHECK(id, condition)       H_DEF(check_##id, ATF_CHECK(condition))
+
+#define H_CHECK_NULL_HEAD_NAME(id)    ATF_TC_HEAD_NAME(h_check_null_##id)
+#define H_CHECK_NULL_BODY_NAME(id)    ATF_TC_BODY_NAME(h_check_null_##id)
+#define H_CHECK_NULL(id, v)           H_DEF(check_null_##id, ATF_CHECK_NULL(v))
+
+#define H_CHECK_NOTNULL_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_notnull_##id)
+#define H_CHECK_NOTNULL_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_notnull_##id)
+#define H_CHECK_NOTNULL(id, v)   H_DEF(check_notnull_##id, ATF_CHECK_NOTNULL(v))
 
 #define H_CHECK_EQ_HEAD_NAME(id)     ATF_TC_HEAD_NAME(h_check_eq_##id)
 #define H_CHECK_EQ_BODY_NAME(id)     ATF_TC_BODY_NAME(h_check_eq_##id)
@@ -207,6 +222,15 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_REQUIRE_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_##id)
 #define H_REQUIRE(id, condition) \
     H_DEF(require_##id, ATF_REQUIRE(condition)) /* NOLINT */
+
+#define H_REQUIRE_NULL_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_null_##id)
+#define H_REQUIRE_NULL_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_null_##id)
+#define H_REQUIRE_NULL(id, v) H_DEF(require_null_##id, ATF_REQUIRE_NULL(v))
+
+#define H_REQUIRE_NOTNULL_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_notnull_##id)
+#define H_REQUIRE_NOTNULL_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_notnull_##id)
+#define H_REQUIRE_NOTNULL(id, v) \
+    H_DEF(require_notnull_##id, ATF_REQUIRE_NOTNULL(v))
 
 #define H_REQUIRE_EQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_eq_##id)
 #define H_REQUIRE_EQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_eq_##id)
@@ -494,7 +518,82 @@ ATF_TC_BODY(check, tc)
 }
 
 /* ---------------------------------------------------------------------
- * Test cases for the ATF_CHECK_*EQ_ macros.
+ * Test cases for the ATF_CHECK_*NULL macros.
+ * --------------------------------------------------------------------- */
+
+struct check_null_test {
+    void (*head)(atf_tc_t*);
+    void (*body)(const atf_tc_t*);
+    const void* v;
+    const char* msg;
+    bool ok;
+};
+
+static void
+do_check_null_tests(const struct check_null_test* tests)
+{
+    const struct check_null_test* t;
+
+    for (t = &tests[0]; t->head != NULL; t++) {
+        printf("Checking with %p and expecting %s\n", t->v,
+               t->ok ? "true" : "false");
+
+        init_and_run_h_tc("h_check", t->head, t->body);
+
+        ATF_CHECK(exists("before"));
+        ATF_CHECK(exists("after"));
+
+        if (t->ok) {
+            ATF_REQUIRE(atf_utils_grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf_utils_grep_file("^failed", "result"));
+            ATF_CHECK(atf_utils_grep_file("Check failed: .*"
+                                          "macros_test.c:[0-9]+: %s$",
+                                          "error", t->msg));
+        }
+
+        ATF_CHECK(unlink("before") != -1);
+        ATF_CHECK(unlink("after") != -1);
+    }
+}
+
+H_CHECK_NULL(0, 0);
+H_CHECK_NULL(null, null);
+H_CHECK_NULL(notnull, notnull);
+H_CHECK_NOTNULL(0, 0);
+H_CHECK_NOTNULL(null, null);
+H_CHECK_NOTNULL(notnull, notnull);
+
+ATF_TC(check_null);
+ATF_TC_HEAD(check_null, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Tests the ATF_CHECK_NULL and "
+                      "ATF_CHECK_NOTNULL macros");
+}
+ATF_TC_BODY(check_null, tc)
+{
+    struct check_null_test tests[] = {
+        { H_CHECK_NULL_HEAD_NAME(0), H_CHECK_NULL_BODY_NAME(0), 0, "0 is null",
+          true },
+        { H_CHECK_NULL_HEAD_NAME(null), H_CHECK_NULL_BODY_NAME(null), null,
+          "null is null", true },
+        { H_CHECK_NULL_HEAD_NAME(notnull), H_CHECK_NULL_BODY_NAME(notnull),
+          notnull, "notnull is not null", false },
+        { H_CHECK_NOTNULL_HEAD_NAME(0), H_CHECK_NOTNULL_BODY_NAME(0), 0,
+          "0 is null", false },
+        { H_CHECK_NOTNULL_HEAD_NAME(null), H_CHECK_NOTNULL_BODY_NAME(null),
+          null, "null is null", false },
+        { H_CHECK_NOTNULL_HEAD_NAME(notnull),
+          H_CHECK_NOTNULL_BODY_NAME(notnull), notnull, "notnull is not null",
+          true },
+        { NULL, NULL, 0, "", false }
+    };
+    do_check_null_tests(tests);
+}
+
+/* ---------------------------------------------------------------------
+ * Test cases for the ATF_CHECK_*EQ macros.
  * --------------------------------------------------------------------- */
 
 struct check_eq_test {
@@ -1044,7 +1143,82 @@ ATF_TC_BODY(require, tc)
 }
 
 /* ---------------------------------------------------------------------
- * Test cases for the ATF_REQUIRE_*EQ_ macros.
+ * Test cases for the ATF_REQUIRE_*NULL macros.
+ * --------------------------------------------------------------------- */
+
+struct require_null_test {
+    void (*head)(atf_tc_t*);
+    void (*body)(const atf_tc_t*);
+    const void* v;
+    const char* msg;
+    bool ok;
+};
+
+static void
+do_require_null_tests(const struct require_null_test* tests)
+{
+    const struct require_null_test* t;
+
+    for (t = &tests[0]; t->head != NULL; t++) {
+        printf("Checking with %p and expecting %s\n", t->v,
+               t->ok ? "true" : "false");
+
+        init_and_run_h_tc("h_require", t->head, t->body);
+
+        ATF_REQUIRE(exists("before"));
+        if (t->ok) {
+            ATF_REQUIRE(atf_utils_grep_file("^passed", "result"));
+            ATF_REQUIRE(exists("after"));
+        } else {
+            ATF_REQUIRE(atf_utils_grep_file("^failed: .*macros_test.c"
+                                            ":[0-9]+: %s$",
+                                            "result", t->msg));
+            ATF_REQUIRE(!exists("after"));
+        }
+
+        ATF_REQUIRE(unlink("before") != -1);
+        if (t->ok)
+            ATF_REQUIRE(unlink("after") != -1);
+    }
+}
+
+H_REQUIRE_NULL(0, 0);
+H_REQUIRE_NULL(null, null);
+H_REQUIRE_NULL(notnull, notnull);
+H_REQUIRE_NOTNULL(0, 0);
+H_REQUIRE_NOTNULL(null, null);
+H_REQUIRE_NOTNULL(notnull, notnull);
+
+ATF_TC(require_null);
+ATF_TC_HEAD(require_null, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Tests the ATF_REQUIRE_NULL and "
+                      "ATF_REQUIRE_NOTNULL macros");
+}
+ATF_TC_BODY(require_null, tc)
+{
+    struct require_null_test tests[] = {
+        { H_REQUIRE_NULL_HEAD_NAME(0), H_REQUIRE_NULL_BODY_NAME(0), 0,
+          "0 is null", true },
+        { H_REQUIRE_NULL_HEAD_NAME(null), H_REQUIRE_NULL_BODY_NAME(null), null,
+          "null is null", true },
+        { H_REQUIRE_NULL_HEAD_NAME(notnull), H_REQUIRE_NULL_BODY_NAME(notnull),
+          notnull, "notnull is not null", false },
+        { H_REQUIRE_NOTNULL_HEAD_NAME(0), H_REQUIRE_NOTNULL_BODY_NAME(0), 0,
+          "0 is null", false },
+        { H_REQUIRE_NOTNULL_HEAD_NAME(null), H_REQUIRE_NOTNULL_BODY_NAME(null),
+          null, "null is null", false },
+        { H_REQUIRE_NOTNULL_HEAD_NAME(notnull),
+          H_REQUIRE_NOTNULL_BODY_NAME(notnull), notnull, "notnull is not null",
+          true },
+        { NULL, NULL, 0, "", false }
+    };
+    do_require_null_tests(tests);
+}
+
+/* ---------------------------------------------------------------------
+ * Test cases for the ATF_REQUIRE_*EQ macros.
  * --------------------------------------------------------------------- */
 
 struct require_eq_test {
@@ -1660,6 +1834,7 @@ ATF_TC_BODY(detect_unused_tests, tc)
 ATF_TP_ADD_TCS(tp)
 {
     ATF_TP_ADD_TC(tp, check);
+    ATF_TP_ADD_TC(tp, check_null);
     ATF_TP_ADD_TC(tp, check_eq);
     ATF_TP_ADD_TC(tp, check_inteq);
     ATF_TP_ADD_TC(tp, check_intne);
@@ -1672,6 +1847,7 @@ ATF_TP_ADD_TCS(tp)
     ATF_TP_ADD_TC(tp, check_match);
 
     ATF_TP_ADD_TC(tp, require);
+    ATF_TP_ADD_TC(tp, require_null);
     ATF_TP_ADD_TC(tp, require_eq);
     ATF_TP_ADD_TC(tp, require_inteq);
     ATF_TP_ADD_TC(tp, require_intne);

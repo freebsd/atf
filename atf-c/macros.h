@@ -149,6 +149,18 @@
                               #expression " not met");  \
     } while (0)
 
+#define ATF_REQUIRE_NULL(actual) \
+    ATF_REQUIRE_MSG((actual) == NULL, "%s is not null", #actual)
+
+#define ATF_REQUIRE_NOTNULL(actual) \
+    ATF_REQUIRE_MSG((actual) != NULL, "%s is null", #actual)
+
+#define ATF_CHECK_NULL(actual) \
+    ATF_CHECK_MSG((actual) == NULL, "%s is not null", #actual)
+
+#define ATF_CHECK_NOTNULL(actual) \
+    ATF_CHECK_MSG((actual) != NULL, "%s is null", #actual)
+
 #define ATF_REQUIRE_EQ(expected, actual) \
     ATF_REQUIRE_MSG((expected) == (actual), "%s != %s", #expected, #actual)
 

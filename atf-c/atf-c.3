@@ -21,6 +21,8 @@
 .Nm ATF_CHECK_MSG ,
 .Nm ATF_CHECK_NE ,
 .Nm ATF_CHECK_NE_MSG ,
+.Nm ATF_CHECK_NOTNULL ,
+.Nm ATF_CHECK_NULL ,
 .Nm ATF_CHECK_STREQ ,
 .Nm ATF_CHECK_STREQ_MSG ,
 .Nm ATF_CHECK_STRNE ,
@@ -42,6 +44,8 @@
 .Nm ATF_REQUIRE_MSG ,
 .Nm ATF_REQUIRE_NE ,
 .Nm ATF_REQUIRE_NE_MSG ,
+.Nm ATF_REQUIRE_NOTNULL ,
+.Nm ATF_REQUIRE_NULL ,
 .Nm ATF_REQUIRE_STREQ ,
 .Nm ATF_REQUIRE_STREQ_MSG ,
 .Nm ATF_REQUIRE_STRNE ,
@@ -111,6 +115,8 @@
 .Fn ATF_CHECK_MSG "expression" "fail_msg_fmt" ...
 .Fn ATF_CHECK_NE "unwanted_expression" "actual_expression"
 .Fn ATF_CHECK_NE_MSG "unwanted_expression" "actual_expression" "fail_msg_fmt" ...
+.Fn ATF_CHECK_NOTNULL "expression"
+.Fn ATF_CHECK_NULL "expression"
 .Fn ATF_CHECK_STREQ "expected_string" "actual_string"
 .Fn ATF_CHECK_STREQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_CHECK_STRNE "unwanted_string" "actual_string"
@@ -130,6 +136,8 @@
 .Fn ATF_REQUIRE_MSG "expression" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_NE "unwanted_expression" "actual_expression"
 .Fn ATF_REQUIRE_NE_MSG "unwanted_expression" "actual_expression" "fail_msg_fmt" ...
+.Fn ATF_REQUIRE_NOTNULL "expression"
+.Fn ATF_REQUIRE_NULL "expression"
 .Fn ATF_REQUIRE_STREQ "expected_string" "actual_string"
 .Fn ATF_REQUIRE_STREQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_WCSEQ "expected_string" "actual_string"
@@ -595,6 +603,16 @@ formatters.
 and
 .Fn ATF_REQUIRE_MSG
 take an expression and fail if the expression evaluates to false.
+.Pp
+.Fn ATF_CHECK_NOTNULL
+and
+.Fn ATF_REQUIRE_NOTNULL
+take an expression and fail if it evaluates to a non-null value.
+.Pp
+.Fn ATF_CHECK_NULL
+and
+.Fn ATF_REQUIRE_NULL
+take an expression and fail if it evaluates to a null value.
 .Pp
 .Fn ATF_CHECK_EQ ,
 .Fn ATF_CHECK_EQ_MSG ,
