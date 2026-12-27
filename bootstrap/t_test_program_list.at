@@ -27,7 +27,7 @@ AT_SETUP([test_program: list test cases])
 
 for h in tp_basic_c tp_basic_cpp tp_basic_sh; do
 
-AT_DATA([expout], [Content-Type: application/X-atf-tp; version="1"
+AT_DATA([expout], [Content-Type: application/X-atf-tp; version="2"
 
 ident: pass
 descr: An empty test case that always passes
