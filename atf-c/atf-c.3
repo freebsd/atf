@@ -14,26 +14,42 @@
 .Nm ATF_CHECK_ERRNO ,
 .Nm ATF_CHECK_INTEQ ,
 .Nm ATF_CHECK_INTEQ_MSG ,
+.Nm ATF_CHECK_INTNE ,
+.Nm ATF_CHECK_INTNE_MSG ,
 .Nm ATF_CHECK_MATCH ,
 .Nm ATF_CHECK_MATCH_MSG ,
 .Nm ATF_CHECK_MSG ,
+.Nm ATF_CHECK_NE ,
+.Nm ATF_CHECK_NE_MSG ,
 .Nm ATF_CHECK_STREQ ,
 .Nm ATF_CHECK_STREQ_MSG ,
+.Nm ATF_CHECK_STRNE ,
+.Nm ATF_CHECK_STRNE_MSG ,
 .Nm ATF_CHECK_WCSEQ ,
 .Nm ATF_CHECK_WCSEQ_MSG ,
+.Nm ATF_CHECK_WCSNE ,
+.Nm ATF_CHECK_WCSNE_MSG ,
 .Nm ATF_REQUIRE ,
 .Nm ATF_REQUIRE_EQ ,
 .Nm ATF_REQUIRE_EQ_MSG ,
 .Nm ATF_REQUIRE_ERRNO ,
 .Nm ATF_REQUIRE_INTEQ ,
 .Nm ATF_REQUIRE_INTEQ_MSG ,
+.Nm ATF_REQUIRE_INTNE ,
+.Nm ATF_REQUIRE_INTNE_MSG ,
 .Nm ATF_REQUIRE_MATCH ,
 .Nm ATF_REQUIRE_MATCH_MSG ,
 .Nm ATF_REQUIRE_MSG ,
+.Nm ATF_REQUIRE_NE ,
+.Nm ATF_REQUIRE_NE_MSG ,
 .Nm ATF_REQUIRE_STREQ ,
 .Nm ATF_REQUIRE_STREQ_MSG ,
+.Nm ATF_REQUIRE_STRNE ,
+.Nm ATF_REQUIRE_STRNE_MSG ,
 .Nm ATF_REQUIRE_WCSEQ ,
 .Nm ATF_REQUIRE_WCSEQ_MSG ,
+.Nm ATF_REQUIRE_WCSNE ,
+.Nm ATF_REQUIRE_WCSNE_MSG ,
 .Nm ATF_TC ,
 .Nm ATF_TC_BODY ,
 .Nm ATF_TC_BODY_NAME ,
@@ -88,13 +104,21 @@
 .Fn ATF_CHECK_ERRNO "expected_errno" "bool_expression"
 .Fn ATF_CHECK_INTEQ "expected_int" "actual_int"
 .Fn ATF_CHECK_INTEQ_MSG "expected_int" "actual_int" "fail_msg_fmt" ...
+.Fn ATF_CHECK_INTNE "unwanted_int" "actual_int"
+.Fn ATF_CHECK_INTNE_MSG "unwanted_int" "actual_int" "fail_msg_fmt" ...
 .Fn ATF_CHECK_MATCH "regexp" "string"
 .Fn ATF_CHECK_MATCH_MSG "regexp" "string" "fail_msg_fmt" ...
 .Fn ATF_CHECK_MSG "expression" "fail_msg_fmt" ...
+.Fn ATF_CHECK_NE "unwanted_expression" "actual_expression"
+.Fn ATF_CHECK_NE_MSG "unwanted_expression" "actual_expression" "fail_msg_fmt" ...
 .Fn ATF_CHECK_STREQ "expected_string" "actual_string"
 .Fn ATF_CHECK_STREQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
+.Fn ATF_CHECK_STRNE "unwanted_string" "actual_string"
+.Fn ATF_CHECK_STRNE_MSG "unwanted_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_CHECK_WCSEQ "expected_string" "actual_string"
 .Fn ATF_CHECK_WCSEQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
+.Fn ATF_CHECK_WCSNE "unwanted_string" "actual_string"
+.Fn ATF_CHECK_WCSNE_MSG "unwanted_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE "expression"
 .Fn ATF_REQUIRE_EQ "expected_expression" "actual_expression"
 .Fn ATF_REQUIRE_EQ_MSG "expected_expression" "actual_expression" "fail_msg_fmt" ...
@@ -104,6 +128,8 @@
 .Fn ATF_REQUIRE_MATCH "regexp" "string"
 .Fn ATF_REQUIRE_MATCH_MSG "regexp" "string" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_MSG "expression" "fail_msg_fmt" ...
+.Fn ATF_REQUIRE_NE "unwanted_expression" "actual_expression"
+.Fn ATF_REQUIRE_NE_MSG "unwanted_expression" "actual_expression" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_STREQ "expected_string" "actual_string"
 .Fn ATF_REQUIRE_STREQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_WCSEQ "expected_string" "actual_string"
@@ -598,6 +624,15 @@ take two strings and fail if the two are not equal character by character.
 The common style is to put the expected string in the first parameter and the
 observed string in the second parameter.
 .Pp
+.Fn ATF_CHECK_STRNE ,
+.Fn ATF_CHECK_STRNE_MSG ,
+.Fn ATF_REQUIRE_STRNE ,
+and
+.Fn ATF_REQUIRE_STRNE_MSG
+take two strings and fail if the two are equal character by character.
+The common style is to put the unwanted string in the first parameter and the
+observed string in the second parameter.
+.Pp
 .Fn ATF_CHECK_WCSEQ ,
 .Fn ATF_CHECK_WCSEQ_MSG ,
 .Fn ATF_REQUIRE_WCSEQ ,
@@ -608,6 +643,16 @@ character.
 The common style is to put the expected string in the first parameter and the
 observed string in the second parameter.
 .Pp
+.Fn ATF_CHECK_WCSNE ,
+.Fn ATF_CHECK_WCSNE_MSG ,
+.Fn ATF_REQUIRE_WCSNE ,
+and
+.Fn ATF_REQUIRE_WCSNE_MSG
+take two wide character strings and fail if the two are equal character by
+character.
+The common style is to put the unwanted string in the first parameter and the
+observed string in the second parameter.
+.Pp
 .Fn ATF_CHECK_INTEQ ,
 .Fn ATF_CHECK_INTEQ_MSG ,
 .Fn ATF_REQUIRE_INTEQ ,
@@ -615,6 +660,15 @@ and
 .Fn ATF_REQUIRE_INTEQ_MSG
 take two integers and fail if the two are not equal.
 The common style is to put the expected integer in the first parameter and the
+observed integer in the second parameter.
+.Pp
+.Fn ATF_CHECK_INTNE ,
+.Fn ATF_CHECK_INTNE_MSG ,
+.Fn ATF_REQUIRE_INTNE ,
+and
+.Fn ATF_REQUIRE_INTNE_MSG
+take two integers and fail if the two are equal.
+The common style is to put the unwanted integer in the first parameter and the
 observed integer in the second parameter.
 .Pp
 .Fn ATF_CHECK_ERRNO
@@ -892,6 +946,36 @@ ATF_TC_BODY(known_bug2, tc)
     ATF_CHECK_EQ(3, 1 + 2);
 }
 
+ATF_TC(int_comp);
+ATF_TC_HEAD(int_comp, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Demonstrates how to use the ATF_*INT{EQ,NE}* macros.");
+}
+ATF_TC_BODY(int_comp, tc)
+{
+
+    ATF_CHECK_INTEQ(3, 1 + 2);
+    ATF_CHECK_INTNE_MSG(3, 1 + 1, "1 + 1 wasn't 3?!");
+}
+
+ATF_TC(str_comp);
+ATF_TC_HEAD(str_comp, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Demonstrates how to use the ATF_*STR{EQ,NE}* macros.");
+}
+ATF_TC_BODY(str_comp, tc)
+{
+    const char* exp_message1 = "a b c";
+    const char* exp_message2 = "The red fox jumped over the lazy dog";
+    const char* actual_message2 = "The red fox jumped over the lazy dog?";
+
+    ATF_CHECK_STREQ(exp_message1, "a b c");
+    ATF_CHECK_STRNE_MSG(exp_message2, actual message2,
+                        #actual_message2 " == " #exp_message2);
+}
+
 ATF_TP_ADD_TCS(tp)
 {
     ATF_TP_ADD_TC(tp, addition);
@@ -899,6 +983,8 @@ ATF_TP_ADD_TCS(tp)
     ATF_TP_ADD_TC(tp, open_failure);
     ATF_TP_ADD_TC(tp, known_bug);
     ATF_TP_ADD_TC(tp, known_bug2);
+    ATF_TP_ADD_TC(tp, int_comp);
+    ATF_TP_ADD_TC(tp, str_comp);
 
     return atf_no_error();
 }

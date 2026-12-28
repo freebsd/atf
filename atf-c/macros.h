@@ -163,6 +163,20 @@
     ATF_CHECK_MSG((expected) == (actual), "%s != %s: " fmt, #expected, \
                   #actual, ##__VA_ARGS__)
 
+#define ATF_REQUIRE_NE(expected, actual) \
+    ATF_REQUIRE_MSG((expected) != (actual), "%s == %s", #expected, #actual)
+
+#define ATF_CHECK_NE(expected, actual) \
+    ATF_CHECK_MSG((expected) != (actual), "%s == %s", #expected, #actual)
+
+#define ATF_REQUIRE_NE_MSG(expected, actual, fmt, ...)                   \
+    ATF_REQUIRE_MSG((expected) != (actual), "%s == %s: " fmt, #expected, \
+                    #actual, ##__VA_ARGS__)
+
+#define ATF_CHECK_NE_MSG(expected, actual, fmt, ...)                   \
+    ATF_CHECK_MSG((expected) != (actual), "%s == %s: " fmt, #expected, \
+                  #actual, ##__VA_ARGS__)
+
 #define ATF_REQUIRE_STREQ(expected, actual)                        \
     do {                                                           \
         const char* _atf_expected = (expected);                    \
@@ -196,6 +210,42 @@
         const char* _atf_actual = (actual);                            \
         ATF_CHECK_MSG(strcmp(_atf_expected, _atf_actual) == 0,         \
                       "%s != %s (%s != %s): " fmt, #expected, #actual, \
+                      _atf_expected, _atf_actual, ##__VA_ARGS__);      \
+    } while (0)
+
+#define ATF_REQUIRE_STRNE(expected, actual)                        \
+    do {                                                           \
+        const char* _atf_expected = (expected);                    \
+        const char* _atf_actual = (actual);                        \
+        ATF_REQUIRE_MSG(strcmp(_atf_expected, _atf_actual) != 0,   \
+                        "%s == %s (%s == %s)", #expected, #actual, \
+                        _atf_expected, _atf_actual);               \
+    } while (0)
+
+#define ATF_CHECK_STRNE(expected, actual)                        \
+    do {                                                         \
+        const char* _atf_expected = (expected);                  \
+        const char* _atf_actual = (actual);                      \
+        ATF_CHECK_MSG(strcmp(_atf_expected, _atf_actual) != 0,   \
+                      "%s == %s (%s == %s)", #expected, #actual, \
+                      _atf_expected, _atf_actual);               \
+    } while (0)
+
+#define ATF_REQUIRE_STRNE_MSG(expected, actual, fmt, ...)                \
+    do {                                                                 \
+        const char* _atf_expected = (expected);                          \
+        const char* _atf_actual = (actual);                              \
+        ATF_REQUIRE_MSG(strcmp(_atf_expected, _atf_actual) != 0,         \
+                        "%s == %s (%s == %s): " fmt, #expected, #actual, \
+                        _atf_expected, _atf_actual, ##__VA_ARGS__);      \
+    } while (0)
+
+#define ATF_CHECK_STRNE_MSG(expected, actual, fmt, ...)                \
+    do {                                                               \
+        const char* _atf_expected = (expected);                        \
+        const char* _atf_actual = (actual);                            \
+        ATF_CHECK_MSG(strcmp(_atf_expected, _atf_actual) != 0,         \
+                      "%s == %s (%s == %s): " fmt, #expected, #actual, \
                       _atf_expected, _atf_actual, ##__VA_ARGS__);      \
     } while (0)
 
@@ -235,6 +285,42 @@
                       _atf_expected, _atf_actual, ##__VA_ARGS__);      \
     } while (0)
 
+#define ATF_REQUIRE_WCSNE(expected, actual)                        \
+    do {                                                           \
+        const wchar_t* _atf_expected = (expected);                 \
+        const wchar_t* _atf_actual = (actual);                     \
+        ATF_REQUIRE_MSG(wcscmp(_atf_expected, _atf_actual) != 0,   \
+                        "%s == %s (%S == %S)", #expected, #actual, \
+                        _atf_expected, _atf_actual);               \
+    } while (0)
+
+#define ATF_CHECK_WCSNE(expected, actual)                        \
+    do {                                                         \
+        const wchar_t* _atf_expected = (expected);               \
+        const wchar_t* _atf_actual = (actual);                   \
+        ATF_CHECK_MSG(wcscmp(_atf_expected, _atf_actual) != 0,   \
+                      "%s == %s (%S == %S)", #expected, #actual, \
+                      _atf_expected, _atf_actual);               \
+    } while (0)
+
+#define ATF_REQUIRE_WCSNE_MSG(expected, actual, fmt, ...)                \
+    do {                                                                 \
+        const wchar_t* _atf_expected = (expected);                       \
+        const wchar_t* _atf_actual = (actual);                           \
+        ATF_REQUIRE_MSG(wcscmp(_atf_expected, _atf_actual) != 0,         \
+                        "%s == %s (%S == %S): " fmt, #expected, #actual, \
+                        _atf_expected, _atf_actual, ##__VA_ARGS__);      \
+    } while (0)
+
+#define ATF_CHECK_WCSNE_MSG(expected, actual, fmt, ...)                \
+    do {                                                               \
+        const wchar_t* _atf_expected = (expected);                     \
+        const wchar_t* _atf_actual = (actual);                         \
+        ATF_CHECK_MSG(wcscmp(_atf_expected, _atf_actual) != 0,         \
+                      "%s == %s (%S == %S): " fmt, #expected, #actual, \
+                      _atf_expected, _atf_actual, ##__VA_ARGS__);      \
+    } while (0)
+
 #define ATF_REQUIRE_INTEQ(expected, actual)                                    \
     do {                                                                       \
         intmax_t _atf_expected = (expected);                                   \
@@ -266,6 +352,40 @@
         intmax_t _atf_actual = (actual);                                 \
         ATF_CHECK_MSG(_atf_expected == _atf_actual,                      \
                       "%s != %s (%jd != %jd): " fmt, #expected, #actual, \
+                      _atf_expected, _atf_actual, ##__VA_ARGS__);        \
+    } while (0)
+
+#define ATF_REQUIRE_INTNE(expected, actual)                                    \
+    do {                                                                       \
+        intmax_t _atf_expected = (expected);                                   \
+        intmax_t _atf_actual = (actual);                                       \
+        ATF_REQUIRE_MSG(_atf_expected != _atf_actual, "%s == %s (%jd == %jd)", \
+                        #expected, #actual, _atf_expected, _atf_actual);       \
+    } while (0)
+
+#define ATF_CHECK_INTNE(expected, actual)                                    \
+    do {                                                                     \
+        intmax_t _atf_expected = (expected);                                 \
+        intmax_t _atf_actual = (actual);                                     \
+        ATF_CHECK_MSG(_atf_expected != _atf_actual, "%s == %s (%jd == %jd)", \
+                      #expected, #actual, _atf_expected, _atf_actual);       \
+    } while (0)
+
+#define ATF_REQUIRE_INTNE_MSG(expected, actual, fmt, ...)                  \
+    do {                                                                   \
+        intmax_t _atf_expected = (expected);                               \
+        intmax_t _atf_actual = (actual);                                   \
+        ATF_REQUIRE_MSG(_atf_expected != _atf_actual,                      \
+                        "%s == %s (%jd == %jd): " fmt, #expected, #actual, \
+                        _atf_expected, _atf_actual, ##__VA_ARGS__);        \
+    } while (0)
+
+#define ATF_CHECK_INTNE_MSG(expected, actual, fmt, ...)                  \
+    do {                                                                 \
+        intmax_t _atf_expected = (expected);                             \
+        intmax_t _atf_actual = (actual);                                 \
+        ATF_CHECK_MSG(_atf_expected != _atf_actual,                      \
+                      "%s == %s (%jd == %jd): " fmt, #expected, #actual, \
                       _atf_expected, _atf_actual, ##__VA_ARGS__);        \
     } while (0)
 
