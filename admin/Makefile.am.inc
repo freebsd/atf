@@ -23,10 +23,7 @@
 # OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
 # IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-dist-hook: check-style
-PHONY_TARGETS += check-style
-check-style:
-	$(srcdir)/admin/check-style.sh
+TESTS += admin/check-style.sh
 
 EXTRA_DIST += admin/check-style-common.awk \
               admin/check-style-c.awk \
