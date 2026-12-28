@@ -468,21 +468,16 @@ instead, respectively.
 .Fn ATF_REQUIRE_NE ,
 .Fn ATF_REQUIRE_LT ,
 .Fn ATF_REQUIRE_LE ,
-.Fn ATF_REQUIRE_GT
+.Fn ATF_REQUIRE_GT ,
 and
 .Fn ATF_REQUIRE_GE
 take two expressions and raise a failure unless the first one is,
 respectively, not equal to, less than, less than or equal to, greater than, or
 greater than or equal to the second one.
-Each expression is evaluated exactly once, and both values are printed on
-failure.
-The values are compared using their own types, so use
-.Dv nullptr
-instead of
-.Dv NULL
-when comparing pointers, and an unsigned constant such as
-.Li 0U
-when comparing against an unsigned value.
+Each operand is evaluated once using the corresponding C++ operator.
+On failure,
+.Fn ATF_REQUIRE
+reports the comparison expression.
 .Pp
 .Fn ATF_CHECK_IN
 and
