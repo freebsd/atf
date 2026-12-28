@@ -3,13 +3,12 @@
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-2-Clause
-.Dd December 24, 2026
+.Dd December 28, 2026
 .Dt ATF-C 3
 .Os
 .Sh NAME
 .Nm atf-c ,
 .Nm ATF_CHECK ,
-.Nm ATF_CHECK_MSG ,
 .Nm ATF_CHECK_EQ ,
 .Nm ATF_CHECK_EQ_MSG ,
 .Nm ATF_CHECK_ERRNO ,
@@ -17,12 +16,12 @@
 .Nm ATF_CHECK_INTEQ_MSG ,
 .Nm ATF_CHECK_MATCH ,
 .Nm ATF_CHECK_MATCH_MSG ,
+.Nm ATF_CHECK_MSG ,
 .Nm ATF_CHECK_STREQ ,
 .Nm ATF_CHECK_STREQ_MSG ,
 .Nm ATF_CHECK_WCSEQ ,
 .Nm ATF_CHECK_WCSEQ_MSG ,
 .Nm ATF_REQUIRE ,
-.Nm ATF_REQUIRE_MSG ,
 .Nm ATF_REQUIRE_EQ ,
 .Nm ATF_REQUIRE_EQ_MSG ,
 .Nm ATF_REQUIRE_ERRNO ,
@@ -30,6 +29,7 @@
 .Nm ATF_REQUIRE_INTEQ_MSG ,
 .Nm ATF_REQUIRE_MATCH ,
 .Nm ATF_REQUIRE_MATCH_MSG ,
+.Nm ATF_REQUIRE_MSG ,
 .Nm ATF_REQUIRE_STREQ ,
 .Nm ATF_REQUIRE_STREQ_MSG ,
 .Nm ATF_REQUIRE_WCSEQ ,
@@ -83,7 +83,6 @@
 .In atf-c.h
 .\" NOLINTBEGIN
 .Fn ATF_CHECK "expression"
-.Fn ATF_CHECK_MSG "expression" "fail_msg_fmt" ...
 .Fn ATF_CHECK_EQ "expected_expression" "actual_expression"
 .Fn ATF_CHECK_EQ_MSG "expected_expression" "actual_expression" "fail_msg_fmt" ...
 .Fn ATF_CHECK_ERRNO "expected_errno" "bool_expression"
@@ -91,12 +90,12 @@
 .Fn ATF_CHECK_INTEQ_MSG "expected_int" "actual_int" "fail_msg_fmt" ...
 .Fn ATF_CHECK_MATCH "regexp" "string"
 .Fn ATF_CHECK_MATCH_MSG "regexp" "string" "fail_msg_fmt" ...
+.Fn ATF_CHECK_MSG "expression" "fail_msg_fmt" ...
 .Fn ATF_CHECK_STREQ "expected_string" "actual_string"
 .Fn ATF_CHECK_STREQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_CHECK_WCSEQ "expected_string" "actual_string"
 .Fn ATF_CHECK_WCSEQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE "expression"
-.Fn ATF_REQUIRE_MSG "expression" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_EQ "expected_expression" "actual_expression"
 .Fn ATF_REQUIRE_EQ_MSG "expected_expression" "actual_expression" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_ERRNO "expected_errno" "bool_expression"
@@ -104,6 +103,7 @@
 .Fn ATF_REQUIRE_INTEQ_MSG "expected_int" "actual_int" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_MATCH "regexp" "string"
 .Fn ATF_REQUIRE_MATCH_MSG "regexp" "string" "fail_msg_fmt" ...
+.Fn ATF_REQUIRE_MSG "expression" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_STREQ "expected_string" "actual_string"
 .Fn ATF_REQUIRE_STREQ_MSG "expected_string" "actual_string" "fail_msg_fmt" ...
 .Fn ATF_REQUIRE_WCSEQ "expected_string" "actual_string"
@@ -565,14 +565,14 @@ formatters.
 .Pp
 .Fn ATF_CHECK ,
 .Fn ATF_CHECK_MSG ,
-.Fn ATF_REQUIRE
+.Fn ATF_REQUIRE ,
 and
 .Fn ATF_REQUIRE_MSG
 take an expression and fail if the expression evaluates to false.
 .Pp
 .Fn ATF_CHECK_EQ ,
 .Fn ATF_CHECK_EQ_MSG ,
-.Fn ATF_REQUIRE_EQ
+.Fn ATF_REQUIRE_EQ ,
 and
 .Fn ATF_REQUIRE_EQ_MSG
 take two expressions and fail if the two evaluated values are not equal.
@@ -581,7 +581,7 @@ observed value in the second parameter.
 .Pp
 .Fn ATF_CHECK_MATCH ,
 .Fn ATF_CHECK_MATCH_MSG ,
-.Fn ATF_REQUIRE_MATCH
+.Fn ATF_REQUIRE_MATCH ,
 and
 .Fn ATF_REQUIRE_MATCH_MSG
 take a regular expression and a string and fail if the regular expression does
@@ -591,7 +591,7 @@ the string.
 .Pp
 .Fn ATF_CHECK_STREQ ,
 .Fn ATF_CHECK_STREQ_MSG ,
-.Fn ATF_REQUIRE_STREQ
+.Fn ATF_REQUIRE_STREQ ,
 and
 .Fn ATF_REQUIRE_STREQ_MSG
 take two strings and fail if the two are not equal character by character.
@@ -600,7 +600,7 @@ observed string in the second parameter.
 .Pp
 .Fn ATF_CHECK_WCSEQ ,
 .Fn ATF_CHECK_WCSEQ_MSG ,
-.Fn ATF_REQUIRE_WCSEQ
+.Fn ATF_REQUIRE_WCSEQ ,
 and
 .Fn ATF_REQUIRE_WCSEQ_MSG
 take two wide character strings and fail if the two are not equal character by
@@ -610,7 +610,7 @@ observed string in the second parameter.
 .Pp
 .Fn ATF_CHECK_INTEQ ,
 .Fn ATF_CHECK_INTEQ_MSG ,
-.Fn ATF_REQUIRE_INTEQ
+.Fn ATF_REQUIRE_INTEQ ,
 and
 .Fn ATF_REQUIRE_INTEQ_MSG
 take two integers and fail if the two are not equal.
