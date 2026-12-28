@@ -23,6 +23,9 @@
 #       https://wiki.netbsd.org/users/kamil/sanitizers/ .
 # * ld from system
 #
+# The steps are run serially to avoid wasting resources (disk space, network,
+# runners). Plus, macOS runners are at a premium, so the less macOS runners
+# this uses, the more likely the jobs will complete on-time.
 
 name: Make distcheck
 "on":
@@ -40,9 +43,9 @@ permissions:
     contents: read
 
 jobs:
-    GitHub-hosted:
+    macOS:
         # yamllint disable rule:line-length
-        name: ${{ matrix.os }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+        name: ${{ matrix.os }} - ${{ matrix.toolchain.compiler }}
         env:
             AR: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ar }}
             CC: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cc }}
@@ -52,23 +55,13 @@ jobs:
             OBJDUMP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.objdump }}
             RANLIB: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ranlib }}
             STRIP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.strip }}
-            JOB_NAME: ${{ matrix.os }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+            JOB_NAME: ${{ matrix.os }} ${{ matrix.toolchain.compiler }}
         # yamllint enable rule:line-length
-        runs-on: "${{ matrix.os }}"
+        continue-on-error: false
+        runs-on: ${{ matrix.os }}
         strategy:
             fail-fast: false
             matrix:
-                os:
-                    - macos-latest
-                    # NB: ubuntu-24.04 was chosen semi-arbitrarily to ensure
-                    # uniqueness with the different strategies. There is no
-                    # doubt a better way to do this by restructuring the YAML,
-                    # but this works as desired for sure right now (*shrugs*).
-                    #
-                    # I really hate the blackbox nature of GHA's YAML parsing
-                    # logic.
-                    - ubuntu-24.04
-                    - ubuntu-26.04
                 include:
                     # Use Homebrew LLVM 22+ for the ASan initialization fix on
                     # macOS: https://github.com/llvm/llvm-project/pull/192082 .
@@ -87,11 +80,74 @@ jobs:
                       pkgs:
                           - autoconf
                           - automake
-                          - kyua
                           - libtool
                           - llvm@22
+                          - lua
                           - pkgconf
-                      build-dependencies-from-source: false
+                      build-dependencies-from-source: true
+                sanitize:
+                    - ["asan", "lsan", "ubsan"]
+
+        steps:
+            - name: Install build dependencies
+              run: |
+                  brew update --quiet || true
+                  brew install -q ${{ join(matrix.pkgs, ' ') }}
+                  brew cleanup --scrub
+                  brew list -1
+                  rm -Rf "$(brew --cache)"
+
+            - name: Checking out Project source
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 10
+                  path: project-src
+
+            - name: Build project dependencies (ATF, etc) from source
+              uses: ./project-src/.github/actions/distcheck/prepare
+              if: ${{ matrix.build-dependencies-from-source }}
+              timeout-minutes: 30
+
+            - name: Distcheck (sanitizers off)
+              uses: ./project-src/.github/actions/distcheck/run
+              timeout-minutes: 30
+
+            - name: Distcheck (sanitizers on)
+              uses: ./project-src/.github/actions/distcheck/run
+              timeout-minutes: 30
+              with:
+                  sanitize: ${{ join(matrix.sanitize, ' ') }}
+
+    Ubuntu:
+        # yamllint disable rule:line-length
+        name: ${{ matrix.os }} - ${{ matrix.toolchain.compiler }}
+        env:
+            AR: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ar }}
+            CC: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cc }}
+            CPP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cpp }}
+            CXX: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cxx }}
+            NM: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.nm }}
+            OBJDUMP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.objdump }}
+            RANLIB: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ranlib }}
+            STRIP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.strip }}
+            JOB_NAME: ${{ matrix.os }} ${{ matrix.toolchain.compiler }}
+        # yamllint enable rule:line-length
+        continue-on-error: false
+        runs-on: ${{ matrix.os }}
+        strategy:
+            fail-fast: false
+            matrix:
+                os:
+                    # NB: ubuntu-24.04 was chosen semi-arbitrarily to ensure
+                    # uniqueness with the different strategies. There is no
+                    # doubt a better way to do this by restructuring the YAML,
+                    # but this works as desired for sure right now (*shrugs*).
+                    #
+                    # I really hate the blackbox nature of GHA's YAML parsing
+                    # logic.
+                    - ubuntu-24.04
+                    - ubuntu-26.04
+                include:
                     - os: ubuntu-24.04
                       toolchain:
                           compiler: gcc-14
@@ -139,21 +195,10 @@ jobs:
                           - libsqlite3-dev
                       build-dependencies-from-source: true
                 sanitize:
-                    - []
                     - ["asan", "lsan", "ubsan"]
 
         steps:
-            - name: Install base dependencies (macOS)
-              if: runner.os == 'macOS'
-              run: |
-                  brew update --quiet || true
-                  brew install -q ${{ join(matrix.pkgs, ' ') }}
-                  brew cleanup --scrub
-                  brew list -1
-                  rm -Rf "$(brew --cache)"
-
-            - name: Install base dependencies (Ubuntu)
-              if: runner.os == 'Linux'
+            - name: Install base dependencies
               run: |
                   sudo apt update --quiet
                   sudo apt --quiet -y --no-install-suggests \
@@ -166,18 +211,24 @@ jobs:
                   fetch-depth: 10
                   path: project-src
 
-            - uses: ./project-src/.github/actions/distcheck/prepare
-              timeout-minutes: 30
+            - name: Build project dependencies (ATF, etc) from source
+              uses: ./project-src/.github/actions/distcheck/prepare
               if: ${{ matrix.build-dependencies-from-source }}
+              timeout-minutes: 30
 
-            - uses: ./project-src/.github/actions/distcheck/run
+            - name: Distcheck (sanitizers off)
+              uses: ./project-src/.github/actions/distcheck/run
+              timeout-minutes: 30
+
+            - name: Distcheck (sanitizers on)
+              uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
               with:
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
 
     FreeBSD:
         # yamllint disable rule:line-length
-        name: FreeBSD ${{ matrix.release }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+        name: FreeBSD ${{ matrix.release }} - ${{ matrix.toolchain.compiler }}
         env:
             AR: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ar }}
             CC: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cc }}
@@ -187,8 +238,9 @@ jobs:
             OBJDUMP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.objdump }}
             RANLIB: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ranlib }}
             STRIP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.strip }}
-            JOB_NAME: FreeBSD ${{ matrix.release }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+            JOB_NAME: FreeBSD ${{ matrix.release }} ${{ matrix.toolchain.compiler }}
         # yamllint enable rule:line-length
+        continue-on-error: false
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
@@ -246,7 +298,6 @@ jobs:
                     - 14.5
                     - 15.1
                 sanitize:
-                    - []
                     # FreeBSD lacks LSAN support
                     - ["asan", "ubsan"]
 
@@ -261,7 +312,7 @@ jobs:
               # yamllint disable-line rule:line-length
               uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b  # v1.6.0
               with:
-                  # yamllint disable rule:line-length
+                  # yamllint disable-line rule:line-length
                   envs: 'ATF_SRCDIR KYUA_SRCDIR LUTOK_SRCDIR PREFIX PROJECT_SRCDIR AR CC CPP CXX NM OBJDUMP RANLIB STRIP JOB_NAME'
                   prepare: |
                       if [ "${{ matrix.build-dependencies-from-source }}" != true ]; then
@@ -273,7 +324,6 @@ jobs:
                       # Set up sudo no password for :wheel.
                       echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' > \
                           /usr/local/etc/sudoers.d/wheel-no-password
-                  # yamllint enable rule:line-length
                   release: "${{ matrix.release }}"
                   # NB: I tried nfs (failed when running chflags) and sshfs
                   # (could not find files/directories when running configure)
@@ -297,7 +347,7 @@ jobs:
 
     NetBSD:
         # yamllint disable rule:line-length
-        name: NetBSD ${{ matrix.release }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+        name: NetBSD - ${{ matrix.release }} ${{ matrix.toolchain.compiler }}
         env:
             AR: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ar }}
             CC: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cc }}
@@ -307,11 +357,11 @@ jobs:
             OBJDUMP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.objdump }}
             RANLIB: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ranlib }}
             STRIP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.strip }}
-            JOB_NAME: NetBSD ${{ matrix.release }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+            JOB_NAME: NetBSD - ${{ matrix.release }} ${{ matrix.toolchain.compiler }}
         # yamllint enable rule:line-length
+        continue-on-error: false
         runs-on: ubuntu-latest
         strategy:
-            fail-fast: false
             matrix:
                 include:
                     - toolchain:
@@ -349,11 +399,6 @@ jobs:
                     # - ["ubsan"]
 
         steps:
-            - name: Checking out Project source
-              uses: actions/checkout@v7
-              with:
-                  path: project-src
-
             - name: Start NetBSD ${{ matrix.release }} VM
               # yamllint disable rule:line-length
               uses: vmactions/netbsd-vm@20ee93a005c9fc78743e6e05269f4cb023b87413  # v1.5.0
@@ -381,14 +426,22 @@ jobs:
                   sync-time: true
                   # yamllint enable rule:line-length
 
-            - uses: ./project-src/.github/actions/distcheck/prepare
-              timeout-minutes: 30
+            - name: Checking out Project source
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 10
+                  path: project-src
+                  shell: netbsd {0}
+
+            - name: Build project dependencies (ATF, etc) from source
+              uses: ./project-src/.github/actions/distcheck/prepare
               if: ${{ matrix.build-dependencies-from-source }}
+              timeout-minutes: 30
               with:
                   shell: netbsd {0}
 
-            - uses: ./project-src/.github/actions/distcheck/run
+            - name: Distcheck (sanitizers off)
+              uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
               with:
-                  sanitize: ${{ join(matrix.sanitize, ' ') }}
                   shell: netbsd {0}
