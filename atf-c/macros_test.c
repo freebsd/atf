@@ -101,14 +101,13 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
         create_ctl_file("after");                           \
     }
 
-#define H_CHECK_HEAD_NAME(id)    ATF_TC_HEAD_NAME(h_check_##id)
-#define H_CHECK_BODY_NAME(id)    ATF_TC_BODY_NAME(h_check_##id)
-#define H_CHECK(id, condition)   H_DEF(check_##id, ATF_CHECK(condition))
+#define H_CHECK_HEAD_NAME(id)        ATF_TC_HEAD_NAME(h_check_##id)
+#define H_CHECK_BODY_NAME(id)        ATF_TC_BODY_NAME(h_check_##id)
+#define H_CHECK(id, condition)       H_DEF(check_##id, ATF_CHECK(condition))
 
-#define H_CHECK_EQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_eq_##id)
-#define H_CHECK_EQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_eq_##id)
-#define H_CHECK_EQ(id, v1, v2) \
-    H_DEF(check_eq_##id, ATF_CHECK_EQ(v1, v2)) /* NOLINT */
+#define H_CHECK_EQ_HEAD_NAME(id)     ATF_TC_HEAD_NAME(h_check_eq_##id)
+#define H_CHECK_EQ_BODY_NAME(id)     ATF_TC_BODY_NAME(h_check_eq_##id)
+#define H_CHECK_EQ(id, v1, v2)       H_DEF(check_eq_##id, ATF_CHECK_EQ(v1, v2))
 
 #define H_CHECK_EQ_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_eq_msg_##id)
 #define H_CHECK_EQ_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_eq_msg_##id)
@@ -130,6 +129,16 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_CHECK_INTEQ_MSG(id, v1, v2, msg) \
     H_DEF(check_inteq_msg_##id, ATF_CHECK_INTEQ_MSG(v1, v2, msg))
 
+#define H_CHECK_INTNE_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_intne_##id)
+#define H_CHECK_INTNE_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_intne_##id)
+#define H_CHECK_INTNE(id, v1, v2) \
+    H_DEF(check_intne_##id, ATF_CHECK_INTNE(v1, v2))
+
+#define H_CHECK_INTNE_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_intne_msg_##id)
+#define H_CHECK_INTNE_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_intne_msg_##id)
+#define H_CHECK_INTNE_MSG(id, v1, v2, msg) \
+    H_DEF(check_intne_msg_##id, ATF_CHECK_INTNE_MSG(v1, v2, msg))
+
 #define H_CHECK_MATCH_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_match_##id)
 #define H_CHECK_MATCH_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_match_##id)
 #define H_CHECK_MATCH(id, v1, v2) \
@@ -145,6 +154,15 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_CHECK_MSG(id, condition, msg) \
     H_DEF(check_msg_##id, ATF_CHECK_MSG(condition, msg))
 
+#define H_CHECK_NE_HEAD_NAME(id)     ATF_TC_HEAD_NAME(h_check_ne_##id)
+#define H_CHECK_NE_BODY_NAME(id)     ATF_TC_BODY_NAME(h_check_ne_##id)
+#define H_CHECK_NE(id, v1, v2)       H_DEF(check_ne_##id, ATF_CHECK_NE(v1, v2))
+
+#define H_CHECK_NE_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_ne_msg_##id)
+#define H_CHECK_NE_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_ne_msg_##id)
+#define H_CHECK_NE_MSG(id, v1, v2, msg) \
+    H_DEF(check_ne_msg_##id, ATF_CHECK_NE_MSG(v1, v2, msg))
+
 #define H_CHECK_STREQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_streq_##id)
 #define H_CHECK_STREQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_streq_##id)
 #define H_CHECK_STREQ(id, v1, v2) \
@@ -154,6 +172,16 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_CHECK_STREQ_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_streq_msg_##id)
 #define H_CHECK_STREQ_MSG(id, v1, v2, msg) \
     H_DEF(check_streq_msg_##id, ATF_CHECK_STREQ_MSG(v1, v2, msg))
+
+#define H_CHECK_STRNE_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_strne_##id)
+#define H_CHECK_STRNE_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_strne_##id)
+#define H_CHECK_STRNE(id, v1, v2) \
+    H_DEF(check_strne_##id, ATF_CHECK_STRNE(v1, v2))
+
+#define H_CHECK_STRNE_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_strne_msg_##id)
+#define H_CHECK_STRNE_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_strne_msg_##id)
+#define H_CHECK_STRNE_MSG(id, v1, v2, msg) \
+    H_DEF(check_strne_msg_##id, ATF_CHECK_STRNE_MSG(v1, v2, msg))
 
 #define H_CHECK_WCSEQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_wcseq_##id)
 #define H_CHECK_WCSEQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_wcseq_##id)
@@ -165,9 +193,20 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_CHECK_WCSEQ_MSG(id, v1, v2, msg) \
     H_DEF(check_wcseq_msg_##id, ATF_CHECK_WCSEQ_MSG(v1, v2, msg))
 
-#define H_REQUIRE_HEAD_NAME(id)    ATF_TC_HEAD_NAME(h_require_##id)
-#define H_REQUIRE_BODY_NAME(id)    ATF_TC_BODY_NAME(h_require_##id)
-#define H_REQUIRE(id, condition)   H_DEF(require_##id, ATF_REQUIRE(condition))
+#define H_CHECK_WCSNE_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_wcsne_##id)
+#define H_CHECK_WCSNE_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_wcsne_##id)
+#define H_CHECK_WCSNE(id, v1, v2) \
+    H_DEF(check_wcsne_##id, ATF_CHECK_WCSNE(v1, v2))
+
+#define H_CHECK_WCSNE_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_wcsne_msg_##id)
+#define H_CHECK_WCSNE_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_wcsne_msg_##id)
+#define H_CHECK_WCSNE_MSG(id, v1, v2, msg) \
+    H_DEF(check_wcsne_msg_##id, ATF_CHECK_WCSNE_MSG(v1, v2, msg))
+
+#define H_REQUIRE_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_##id)
+#define H_REQUIRE_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_##id)
+#define H_REQUIRE(id, condition) \
+    H_DEF(require_##id, ATF_REQUIRE(condition)) /* NOLINT */
 
 #define H_REQUIRE_EQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_eq_##id)
 #define H_REQUIRE_EQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_eq_##id)
@@ -196,6 +235,18 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_REQUIRE_INTEQ_MSG(id, v1, v2, msg) \
     H_DEF(require_inteq_msg_##id, ATF_REQUIRE_INTEQ_MSG(v1, v2, msg))
 
+#define H_REQUIRE_INTNE_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_intne_##id)
+#define H_REQUIRE_INTNE_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_intne_##id)
+#define H_REQUIRE_INTNE(id, v1, v2) \
+    H_DEF(require_intne_##id, ATF_REQUIRE_INTNE(v1, v2))
+
+#define H_REQUIRE_INTNE_MSG_HEAD_NAME(id) \
+    ATF_TC_HEAD_NAME(h_require_intne_msg_##id)
+#define H_REQUIRE_INTNE_MSG_BODY_NAME(id) \
+    ATF_TC_BODY_NAME(h_require_intne_msg_##id)
+#define H_REQUIRE_INTNE_MSG(id, v1, v2, msg) \
+    H_DEF(require_intne_msg_##id, ATF_REQUIRE_INTNE_MSG(v1, v2, msg))
+
 #define H_REQUIRE_MATCH_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_match_##id)
 #define H_REQUIRE_MATCH_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_match_##id)
 #define H_REQUIRE_MATCH(id, v1, v2) \
@@ -213,6 +264,16 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_REQUIRE_MSG(id, condition, msg) \
     H_DEF(require_msg_##id, ATF_REQUIRE_MSG(condition, msg))
 
+#define H_REQUIRE_NE_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_ne_##id)
+#define H_REQUIRE_NE_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_ne_##id)
+#define H_REQUIRE_NE(id, v1, v2) \
+    H_DEF(require_ne_##id, ATF_REQUIRE_NE(v1, v2)) /* NOLINT */
+
+#define H_REQUIRE_NE_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_ne_msg_##id)
+#define H_REQUIRE_NE_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_ne_msg_##id)
+#define H_REQUIRE_NE_MSG(id, v1, v2, msg) \
+    H_DEF(require_ne_msg_##id, ATF_REQUIRE_NE_MSG(v1, v2, msg))
+
 #define H_REQUIRE_STREQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_streq_##id)
 #define H_REQUIRE_STREQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_streq_##id)
 #define H_REQUIRE_STREQ(id, v1, v2) \
@@ -225,6 +286,18 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_REQUIRE_STREQ_MSG(id, v1, v2, msg) \
     H_DEF(require_streq_msg_##id, ATF_REQUIRE_STREQ_MSG(v1, v2, msg))
 
+#define H_REQUIRE_STRNE_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_strne_##id)
+#define H_REQUIRE_STRNE_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_strne_##id)
+#define H_REQUIRE_STRNE(id, v1, v2) \
+    H_DEF(require_strne_##id, ATF_REQUIRE_STRNE(v1, v2))
+
+#define H_REQUIRE_STRNE_MSG_HEAD_NAME(id) \
+    ATF_TC_HEAD_NAME(h_require_strne_msg_##id)
+#define H_REQUIRE_STRNE_MSG_BODY_NAME(id) \
+    ATF_TC_BODY_NAME(h_require_strne_msg_##id)
+#define H_REQUIRE_STRNE_MSG(id, v1, v2, msg) \
+    H_DEF(require_strne_msg_##id, ATF_REQUIRE_STRNE_MSG(v1, v2, msg))
+
 #define H_REQUIRE_WCSEQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_wcseq_##id)
 #define H_REQUIRE_WCSEQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_wcseq_##id)
 #define H_REQUIRE_WCSEQ(id, v1, v2) \
@@ -236,6 +309,18 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
     ATF_TC_BODY_NAME(h_require_wcseq_msg_##id)
 #define H_REQUIRE_WCSEQ_MSG(id, v1, v2, msg) \
     H_DEF(require_wcseq_msg_##id, ATF_REQUIRE_WCSEQ_MSG(v1, v2, msg))
+
+#define H_REQUIRE_WCSNE_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_wcsne_##id)
+#define H_REQUIRE_WCSNE_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_wcsne_##id)
+#define H_REQUIRE_WCSNE(id, v1, v2) \
+    H_DEF(require_wcsne_##id, ATF_REQUIRE_WCSNE(v1, v2))
+
+#define H_REQUIRE_WCSNE_MSG_HEAD_NAME(id) \
+    ATF_TC_HEAD_NAME(h_require_wcsne_msg_##id)
+#define H_REQUIRE_WCSNE_MSG_BODY_NAME(id) \
+    ATF_TC_BODY_NAME(h_require_wcsne_msg_##id)
+#define H_REQUIRE_WCSNE_MSG(id, v1, v2, msg) \
+    H_DEF(require_wcsne_msg_##id, ATF_REQUIRE_WCSNE_MSG(v1, v2, msg))
 
 /* ---------------------------------------------------------------------
  * Test cases for the ATF_{CHECK,REQUIRE}_ERRNO macros.
@@ -591,6 +676,84 @@ ATF_TC_BODY(check_inteq, tc)
     do_check_inteq_tests(tests);
 }
 
+H_CHECK_INTNE(1_1, 1, 1);
+H_CHECK_INTNE(1_2, 1, 2);
+H_CHECK_INTNE(2_1, 2, 1);
+H_CHECK_INTNE(2_2, 2, 2);
+H_CHECK_INTNE_MSG(1_1, 1, 1, "1 matches 1");
+H_CHECK_INTNE_MSG(1_2, 1, 2, "1 matches 2");
+H_CHECK_INTNE_MSG(2_1, 2, 1, "2 matches 1");
+H_CHECK_INTNE_MSG(2_2, 2, 2, "2 matches 2");
+
+ATF_TC(check_intne);
+ATF_TC_HEAD(check_intne, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+        "Tests the ATF_CHECK_INTNE and ATF_CHECK_INTNE_MSG macros");
+}
+ATF_TC_BODY(check_intne, tc)
+{
+    struct check_inteq_test tests[] = {
+        { H_CHECK_INTNE_HEAD_NAME(1_1), H_CHECK_INTNE_BODY_NAME(1_1), 1, 1,
+          "1 == 1 \\(1 == 1\\)", false },
+        { H_CHECK_INTNE_HEAD_NAME(1_2), H_CHECK_INTNE_BODY_NAME(1_2), 1, 2,
+          "1 == 2 \\(1 == 2\\)", true },
+        { H_CHECK_INTNE_HEAD_NAME(2_1), H_CHECK_INTNE_BODY_NAME(2_1), 2, 1,
+          "2 == 1 \\(2 == 1\\)", true },
+        { H_CHECK_INTNE_HEAD_NAME(2_2), H_CHECK_INTNE_BODY_NAME(2_2), 2, 2,
+          "2 == 2 \\(2 == 2\\)", false },
+        { H_CHECK_INTNE_MSG_HEAD_NAME(1_1), H_CHECK_INTNE_MSG_BODY_NAME(1_1), 1,
+          1, "1 == 1 \\(1 == 1\\): 1 matches 1", false },
+        { H_CHECK_INTNE_MSG_HEAD_NAME(1_2), H_CHECK_INTNE_MSG_BODY_NAME(1_2), 1,
+          2, "1 == 2 \\(1 == 2\\): 1 matches 2", true },
+        { H_CHECK_INTNE_MSG_HEAD_NAME(2_1), H_CHECK_INTNE_MSG_BODY_NAME(2_1), 2,
+          1, "2 == 1 \\(2 == 1\\): 2 matches 1", true },
+        { H_CHECK_INTNE_MSG_HEAD_NAME(2_2), H_CHECK_INTNE_MSG_BODY_NAME(2_2), 2,
+          2, "2 == 2 \\(2 == 2\\): 2 matches 2", false },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_check_inteq_tests(tests);
+}
+
+H_CHECK_NE(1_1, 1, 1);
+H_CHECK_NE(1_2, 1, 2);
+H_CHECK_NE(2_1, 2, 1);
+H_CHECK_NE(2_2, 2, 2);
+H_CHECK_NE_MSG(1_1, 1, 1, "1 matches 1");
+H_CHECK_NE_MSG(1_2, 1, 2, "1 matches 2");
+H_CHECK_NE_MSG(2_1, 2, 1, "2 matches 1");
+H_CHECK_NE_MSG(2_2, 2, 2, "2 matches 2");
+
+ATF_TC(check_ne);;
+ATF_TC_HEAD(check_ne, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+        "Tests the ATF_CHECK_NE and ATF_CHECK_NE_MSG macros");
+}
+ATF_TC_BODY(check_ne, tc)
+{
+    struct check_eq_test tests[] = {
+        { H_CHECK_NE_HEAD_NAME(1_1), H_CHECK_NE_BODY_NAME(1_1), "1", "1",
+          "1 == 1", false },
+        { H_CHECK_NE_HEAD_NAME(1_2), H_CHECK_NE_BODY_NAME(1_2), "1", "2",
+          "1 == 2", true },
+        { H_CHECK_NE_HEAD_NAME(2_1), H_CHECK_NE_BODY_NAME(2_1), "2", "1",
+          "2 == 1", true },
+        { H_CHECK_NE_HEAD_NAME(2_2), H_CHECK_NE_BODY_NAME(2_2), "2", "2",
+          "2 == 2", false },
+        { H_CHECK_NE_MSG_HEAD_NAME(1_1), H_CHECK_NE_MSG_BODY_NAME(1_1), "1",
+          "1", "1 == 1: 1 matches 1", false },
+        { H_CHECK_NE_MSG_HEAD_NAME(1_2), H_CHECK_NE_MSG_BODY_NAME(1_2), "1",
+          "2", "1 == 2: 1 matches 2", true },
+        { H_CHECK_NE_MSG_HEAD_NAME(2_1), H_CHECK_NE_MSG_BODY_NAME(2_1), "2",
+          "1", "2 == 1: 2 matches 1", true },
+        { H_CHECK_NE_MSG_HEAD_NAME(2_2), H_CHECK_NE_MSG_BODY_NAME(2_2), "2",
+          "2", "2 == 2: 2 matches 2", false },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_check_eq_tests(tests);
+}
+
 H_CHECK_STREQ(1_1, "1", "1");
 H_CHECK_STREQ(1_2, "1", "2");
 H_CHECK_STREQ(2_1, "2", "1");
@@ -641,6 +804,56 @@ ATF_TC_BODY(check_streq, tc)
     do_check_eq_tests(tests);
 }
 
+H_CHECK_STRNE(1_1, "1", "1");
+H_CHECK_STRNE(1_2, "1", "2");
+H_CHECK_STRNE(2_1, "2", "1");
+H_CHECK_STRNE(2_2, "2", "2");
+H_CHECK_STRNE_MSG(1_1, "1", "1", "1 matches 1");
+H_CHECK_STRNE_MSG(1_2, "1", "2", "1 matches 2");
+H_CHECK_STRNE_MSG(2_1, "2", "1", "2 matches 1");
+H_CHECK_STRNE_MSG(2_2, "2", "2", "2 matches 2");
+#define CHECK_STRNE_VAR1 "9"
+#define CHECK_STRNE_VAR2 "9"
+const char* check_strne_var1 = CHECK_STRNE_VAR1;
+const char* check_strne_var2 = CHECK_STRNE_VAR2;
+H_CHECK_STRNE(vars, check_strne_var1, check_strne_var2);
+
+ATF_TC(check_strne);
+ATF_TC_HEAD(check_strne, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Tests the ATF_CHECK_STRNE and "
+                      "ATF_CHECK_STRNE_MSG macros");
+}
+ATF_TC_BODY(check_strne, tc)
+{
+    struct check_eq_test tests[] = {
+        { H_CHECK_STRNE_HEAD_NAME(1_1), H_CHECK_STRNE_BODY_NAME(1_1), "1", "1",
+          "\"1\" == \"1\" \\(1 == 1\\)", false },
+        { H_CHECK_STRNE_HEAD_NAME(1_2), H_CHECK_STRNE_BODY_NAME(1_2), "1", "2",
+          "\"1\" == \"2\" \\(1 == 2\\)", true },
+        { H_CHECK_STRNE_HEAD_NAME(2_1), H_CHECK_STRNE_BODY_NAME(2_1), "2", "1",
+          "\"2\" == \"1\" \\(2 == 1\\)", true },
+        { H_CHECK_STRNE_HEAD_NAME(2_2), H_CHECK_STRNE_BODY_NAME(2_2), "2", "2",
+          "\"2\" == \"2\" \\(2 == 2\\)", false },
+        { H_CHECK_STRNE_MSG_HEAD_NAME(1_1), H_CHECK_STRNE_MSG_BODY_NAME(1_1),
+          "1", "1", "\"1\" == \"1\" \\(1 == 1\\): 1 matches 1", false },
+        { H_CHECK_STRNE_MSG_HEAD_NAME(1_2), H_CHECK_STRNE_MSG_BODY_NAME(1_2),
+          "1", "2", "\"1\" == \"2\" \\(1 == 2\\): 1 matches 2", true },
+        { H_CHECK_STRNE_MSG_HEAD_NAME(2_1), H_CHECK_STRNE_MSG_BODY_NAME(2_1),
+          "2", "1", "\"2\" == \"1\" \\(2 == 1\\): 2 matches 1", true },
+        { H_CHECK_STRNE_MSG_HEAD_NAME(2_2), H_CHECK_STRNE_MSG_BODY_NAME(2_2),
+          "2", "2", "\"2\" == \"2\" \\(2 == 2\\): 2 matches 2", false },
+        { H_CHECK_STRNE_HEAD_NAME(vars), H_CHECK_STRNE_BODY_NAME(vars),
+          check_strne_var1, check_strne_var2,
+          "check_strne_var1 == check_strne_var2 \\(" CHECK_STRNE_VAR1
+          " == " CHECK_STRNE_VAR2 "\\)",
+          false },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_check_eq_tests(tests);
+}
+
 H_CHECK_WCSEQ(1_1, L"1", L"1");
 H_CHECK_WCSEQ(1_2, L"1", L"2");
 H_CHECK_WCSEQ(2_1, L"2", L"1");
@@ -657,8 +870,7 @@ ATF_TC(check_wcseq);
 ATF_TC_HEAD(check_wcseq, tc)
 {
     atf_tc_set_md_var(tc, "descr",
-                      "Tests the ATF_CHECK_WCSEQ and "
-                      "ATF_CHECK_WCSEQ_MSG macros");
+        "Tests the ATF_CHECK_WCSEQ and ATF_CHECK_WCSEQ_MSG macros");
 }
 ATF_TC_BODY(check_wcseq, tc)
 {
@@ -686,6 +898,55 @@ ATF_TC_BODY(check_wcseq, tc)
         { H_CHECK_WCSEQ_HEAD_NAME(vars), H_CHECK_WCSEQ_BODY_NAME(vars),
           check_wcseq_var1, check_wcseq_var2,
           "check_wcseq_var1 != check_wcseq_var2 \\(5 != 9\\)", false },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_check_eq_tests_w(tests);
+}
+
+H_CHECK_WCSNE(1_1, L"1", L"1");
+H_CHECK_WCSNE(1_2, L"1", L"2");
+H_CHECK_WCSNE(2_1, L"2", L"1");
+H_CHECK_WCSNE(2_2, L"2", L"2");
+H_CHECK_WCSNE_MSG(1_1, L"1", L"1", "1 matches 1");
+H_CHECK_WCSNE_MSG(1_2, L"1", L"2", "1 matches 2");
+H_CHECK_WCSNE_MSG(2_1, L"2", L"1", "2 matches 1");
+H_CHECK_WCSNE_MSG(2_2, L"2", L"2", "2 matches 2");
+const wchar_t* check_wcsne_var1 = L"9";
+const wchar_t* check_wcsne_var2 = L"9";
+H_CHECK_WCSNE(vars, check_wcsne_var1, check_wcsne_var2);
+
+ATF_TC(check_wcsne);
+ATF_TC_HEAD(check_wcsne, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+        "Tests the ATF_CHECK_WCSNE and ATF_CHECK_WCSNE_MSG macros");
+}
+ATF_TC_BODY(check_wcsne, tc)
+{
+    struct check_eq_test tests[] = {
+        { H_CHECK_WCSNE_HEAD_NAME(1_1), H_CHECK_WCSNE_BODY_NAME(1_1), L"1",
+          L"1", "L\"1\" == L\"1\" \\(1 == 1\\)", false },
+        { H_CHECK_WCSNE_HEAD_NAME(1_2), H_CHECK_WCSNE_BODY_NAME(1_2), L"1",
+          L"2", "L\"1\" == L\"2\" \\(1 == 2\\)", true },
+        { H_CHECK_WCSNE_HEAD_NAME(2_1), H_CHECK_WCSNE_BODY_NAME(2_1), L"2",
+          L"1", "L\"2\" == L\"1\" \\(2 == 1\\)", true },
+        { H_CHECK_WCSNE_HEAD_NAME(2_2), H_CHECK_WCSNE_BODY_NAME(2_2), L"2",
+          L"2", "L\"2\" == L\"2\" \\(2 == 2\\)", false },
+        { H_CHECK_WCSNE_MSG_HEAD_NAME(1_1), H_CHECK_WCSNE_MSG_BODY_NAME(1_1),
+          L"1", L"1", "L\"1\" == L\"1\" \\(1 == 1\\): 1 matches 1",
+          false },
+        { H_CHECK_WCSNE_MSG_HEAD_NAME(1_2), H_CHECK_WCSNE_MSG_BODY_NAME(1_2),
+          L"1", L"2", "L\"1\" == L\"2\" \\(1 == 2\\): 1 matches 2",
+          true },
+        { H_CHECK_WCSNE_MSG_HEAD_NAME(2_1), H_CHECK_WCSNE_MSG_BODY_NAME(2_1),
+          L"2", L"1", "L\"2\" == L\"1\" \\(2 == 1\\): 2 matches 1",
+          true },
+        { H_CHECK_WCSNE_MSG_HEAD_NAME(2_2), H_CHECK_WCSNE_MSG_BODY_NAME(2_2),
+          L"2", L"2", "L\"2\" == L\"2\" \\(2 == 2\\): 2 matches 2",
+          false },
+        { H_CHECK_WCSNE_HEAD_NAME(vars), H_CHECK_WCSNE_BODY_NAME(vars),
+          check_wcsne_var1, check_wcsne_var2,
+          "check_wcsne_var1 == check_wcsne_var2 \\(9 == 9\\)", false },
         { NULL, NULL, 0, 0, "", false }
     };
     do_check_eq_tests_w(tests);
@@ -798,9 +1059,7 @@ struct require_eq_test {
 static void
 do_require_eq_tests(const struct require_eq_test* tests)
 {
-    const struct require_eq_test* t;
-
-    for (t = &tests[0]; t->head != NULL; t++) {
+    for (const struct require_eq_test* t = &tests[0]; t->head != NULL; t++) {
         printf("Checking with %s, %s and expecting %s\n", (const char*)t->v1,
                (const char*)t->v2, t->ok ? "true" : "false");
 
@@ -811,9 +1070,8 @@ do_require_eq_tests(const struct require_eq_test* tests)
             ATF_REQUIRE(atf_utils_grep_file("^passed", "result"));
             ATF_REQUIRE(exists("after"));
         } else {
-            ATF_REQUIRE(atf_utils_grep_file("^failed: .*macros_test.c"
-                                            ":[0-9]+: %s$",
-                                            "result", t->msg));
+            ATF_REQUIRE(atf_utils_grep_file(
+                "^failed: .*macros_test.c:[0-9]+: %s$", "result", t->msg));
             ATF_REQUIRE(!exists("after"));
         }
 
@@ -826,9 +1084,7 @@ do_require_eq_tests(const struct require_eq_test* tests)
 static void
 do_require_eq_tests_w(const struct require_eq_test* tests)
 {
-    const struct require_eq_test* t;
-
-    for (t = &tests[0]; t->head != NULL; t++) {
+    for (const struct require_eq_test* t = &tests[0]; t->head != NULL; t++) {
         printf("Checking with %S, %S and expecting %s\n", (const wchar_t*)t->v1,
                (const wchar_t*)t->v2, t->ok ? "true" : "false");
 
@@ -839,9 +1095,8 @@ do_require_eq_tests_w(const struct require_eq_test* tests)
             ATF_REQUIRE(atf_utils_grep_file("^passed", "result"));
             ATF_REQUIRE(exists("after"));
         } else {
-            ATF_REQUIRE(atf_utils_grep_file("^failed: .*macros_test.c"
-                                            ":[0-9]+: %s$",
-                                            "result", t->msg));
+            ATF_REQUIRE(atf_utils_grep_file(
+                "^failed: .*macros_test.c:[0-9]+: %s$", "result", t->msg));
             ATF_REQUIRE(!exists("after"));
         }
 
@@ -969,6 +1224,90 @@ ATF_TC_BODY(require_inteq, tc)
     do_require_inteq_tests(tests);
 }
 
+H_REQUIRE_INTNE(1_1, 1, 1);
+H_REQUIRE_INTNE(1_2, 1, 2);
+H_REQUIRE_INTNE(2_1, 2, 1);
+H_REQUIRE_INTNE(2_2, 2, 2);
+H_REQUIRE_INTNE_MSG(1_1, 1, 1, "1 matches 1");
+H_REQUIRE_INTNE_MSG(1_2, 1, 2, "1 matches 2");
+H_REQUIRE_INTNE_MSG(2_1, 2, 1, "2 matches 1");
+H_REQUIRE_INTNE_MSG(2_2, 2, 2, "2 matches 2");
+
+ATF_TC(require_intne);
+ATF_TC_HEAD(require_intne, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Tests the ATF_REQUIRE_INTNE and "
+                      "ATF_REQUIRE_INTNE_MSG macros");
+}
+ATF_TC_BODY(require_intne, tc)
+{
+    struct require_inteq_test tests[] = {
+        { H_REQUIRE_INTNE_HEAD_NAME(1_1), H_REQUIRE_INTNE_BODY_NAME(1_1), 1, 1,
+          "1 == 1 \\(1 == 1\\)", false },
+        { H_REQUIRE_INTNE_HEAD_NAME(1_2), H_REQUIRE_INTNE_BODY_NAME(1_2), 1, 2,
+          "1 == 2 \\(1 == 2\\)", true },
+        { H_REQUIRE_INTNE_HEAD_NAME(2_1), H_REQUIRE_INTNE_BODY_NAME(2_1), 2, 1,
+          "2 == 1 \\(2 == 1\\)", true },
+        { H_REQUIRE_INTNE_HEAD_NAME(2_2), H_REQUIRE_INTNE_BODY_NAME(2_2), 2, 2,
+          "2 == 2 \\(2 == 2\\)", false },
+        { H_REQUIRE_INTNE_MSG_HEAD_NAME(1_1),
+          H_REQUIRE_INTNE_MSG_BODY_NAME(1_1), 1, 1,
+          "1 == 1 \\(1 == 1\\): 1 matches 1", false },
+        { H_REQUIRE_INTNE_MSG_HEAD_NAME(1_2),
+          H_REQUIRE_INTNE_MSG_BODY_NAME(1_2), 1, 2,
+          "1 == 2 \\(1 == 2\\): 1 matches 2", true },
+        { H_REQUIRE_INTNE_MSG_HEAD_NAME(2_1),
+          H_REQUIRE_INTNE_MSG_BODY_NAME(2_1), 2, 1,
+          "2 == 1 \\(2 == 1\\): 2 matches 1", true },
+        { H_REQUIRE_INTNE_MSG_HEAD_NAME(2_2),
+          H_REQUIRE_INTNE_MSG_BODY_NAME(2_2), 2, 2,
+          "2 == 2 \\(2 == 2\\): 2 matches 2", false },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_require_inteq_tests(tests);
+}
+
+H_REQUIRE_NE(1_1, 1, 1);
+H_REQUIRE_NE(1_2, 1, 2);
+H_REQUIRE_NE(2_1, 2, 1);
+H_REQUIRE_NE(2_2, 2, 2);
+H_REQUIRE_NE_MSG(1_1, 1, 1, "1 matches 1");
+H_REQUIRE_NE_MSG(1_2, 1, 2, "1 matches 2");
+H_REQUIRE_NE_MSG(2_1, 2, 1, "2 matches 1");
+H_REQUIRE_NE_MSG(2_2, 2, 2, "2 matches 2");
+
+ATF_TC(require_ne);
+ATF_TC_HEAD(require_ne, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Tests the ATF_REQUIRE_NE and "
+                      "ATF_REQUIRE_NE_MSG macros");
+}
+ATF_TC_BODY(require_ne, tc)
+{
+    struct require_eq_test tests[] = {
+        { H_REQUIRE_NE_HEAD_NAME(1_1), H_REQUIRE_NE_BODY_NAME(1_1), "1", "1",
+          "1 == 1", false },
+        { H_REQUIRE_NE_HEAD_NAME(1_2), H_REQUIRE_NE_BODY_NAME(1_2), "1", "2",
+          "1 == 2", true },
+        { H_REQUIRE_NE_HEAD_NAME(2_1), H_REQUIRE_NE_BODY_NAME(2_1), "2", "1",
+          "2 == 1", true },
+        { H_REQUIRE_NE_HEAD_NAME(2_2), H_REQUIRE_NE_BODY_NAME(2_2), "2", "2",
+          "2 == 2", false },
+        { H_REQUIRE_NE_MSG_HEAD_NAME(1_1), H_REQUIRE_NE_MSG_BODY_NAME(1_1), "1",
+          "1", "1 == 1: 1 matches 1", false },
+        { H_REQUIRE_NE_MSG_HEAD_NAME(1_2), H_REQUIRE_NE_MSG_BODY_NAME(1_2), "1",
+          "2", "1 == 2: 1 matches 2", true },
+        { H_REQUIRE_NE_MSG_HEAD_NAME(2_1), H_REQUIRE_NE_MSG_BODY_NAME(2_1), "2",
+          "1", "2 == 1: 2 matches 1", true },
+        { H_REQUIRE_NE_MSG_HEAD_NAME(2_2), H_REQUIRE_NE_MSG_BODY_NAME(2_2), "2",
+          "2", "2 == 2: 2 matches 2", false },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_require_eq_tests(tests);
+}
+
 H_REQUIRE_STREQ(1_1, "1", "1");
 H_REQUIRE_STREQ(1_2, "1", "2");
 H_REQUIRE_STREQ(2_1, "2", "1");
@@ -1023,6 +1362,60 @@ ATF_TC_BODY(require_streq, tc)
     do_require_eq_tests(tests);
 }
 
+H_REQUIRE_STRNE(1_1, "1", "1");
+H_REQUIRE_STRNE(1_2, "1", "2");
+H_REQUIRE_STRNE(2_1, "2", "1");
+H_REQUIRE_STRNE(2_2, "2", "2");
+H_REQUIRE_STRNE_MSG(1_1, "1", "1", "1 matches 1");
+H_REQUIRE_STRNE_MSG(1_2, "1", "2", "1 matches 2");
+H_REQUIRE_STRNE_MSG(2_1, "2", "1", "2 matches 1");
+H_REQUIRE_STRNE_MSG(2_2, "2", "2", "2 matches 2");
+#define REQUIRE_STRNE_VAR1 "9"
+#define REQUIRE_STRNE_VAR2 "9"
+const char* require_strne_var1 = REQUIRE_STRNE_VAR1;
+const char* require_strne_var2 = REQUIRE_STRNE_VAR2;
+H_REQUIRE_STRNE(vars, require_strne_var1, require_strne_var2);
+
+ATF_TC(require_strne);
+ATF_TC_HEAD(require_strne, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Tests the ATF_REQUIRE_STRNE and "
+                      "ATF_REQUIRE_STRNE_MSG macros");
+}
+ATF_TC_BODY(require_strne, tc)
+{
+    struct require_eq_test tests[] = {
+        { H_REQUIRE_STRNE_HEAD_NAME(1_1), H_REQUIRE_STRNE_BODY_NAME(1_1), "1",
+          "1", "\"1\" == \"1\" \\(1 == 1\\)", false },
+        { H_REQUIRE_STRNE_HEAD_NAME(1_2), H_REQUIRE_STRNE_BODY_NAME(1_2), "1",
+          "2", "\"1\" == \"2\" \\(1 == 2\\)", true },
+        { H_REQUIRE_STRNE_HEAD_NAME(2_1), H_REQUIRE_STRNE_BODY_NAME(2_1), "2",
+          "1", "\"2\" == \"1\" \\(2 == 1\\)", true },
+        { H_REQUIRE_STRNE_HEAD_NAME(2_2), H_REQUIRE_STRNE_BODY_NAME(2_2), "2",
+          "2", "\"2\" == \"2\" \\(2 == 2\\)", false },
+        { H_REQUIRE_STRNE_MSG_HEAD_NAME(1_1),
+          H_REQUIRE_STRNE_MSG_BODY_NAME(1_1), "1", "1",
+          "\"1\" == \"1\" \\(1 == 1\\): 1 matches 1", false },
+        { H_REQUIRE_STRNE_MSG_HEAD_NAME(1_2),
+          H_REQUIRE_STRNE_MSG_BODY_NAME(1_2), "1", "2",
+          "\"1\" == \"2\" \\(1 == 2\\): 1 matches 2", true },
+        { H_REQUIRE_STRNE_MSG_HEAD_NAME(2_1),
+          H_REQUIRE_STRNE_MSG_BODY_NAME(2_1), "2", "1",
+          "\"2\" == \"1\" \\(2 == 1\\): 2 matches 1", true },
+        { H_REQUIRE_STRNE_MSG_HEAD_NAME(2_2),
+          H_REQUIRE_STRNE_MSG_BODY_NAME(2_2), "2", "2",
+          "\"2\" == \"2\" \\(2 == 2\\): 2 matches 2", false },
+        { H_REQUIRE_STRNE_HEAD_NAME(vars), H_REQUIRE_STRNE_BODY_NAME(vars),
+          require_strne_var1, require_strne_var2,
+          "require_strne_var1 == require_strne_var2 \\(" REQUIRE_STRNE_VAR1
+          " == " REQUIRE_STRNE_VAR2 "\\)",
+          false },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_require_eq_tests(tests);
+}
+
 H_REQUIRE_WCSEQ(1_1, L"1", L"1");
 H_REQUIRE_WCSEQ(1_2, L"1", L"2");
 H_REQUIRE_WCSEQ(2_1, L"2", L"1");
@@ -1068,6 +1461,56 @@ ATF_TC_BODY(require_wcseq, tc)
         { H_REQUIRE_WCSEQ_HEAD_NAME(vars), H_REQUIRE_WCSEQ_BODY_NAME(vars),
           require_wcseq_var1, require_wcseq_var2,
           "require_wcseq_var1 != require_wcseq_var2 \\(5 != 9\\)", false },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_require_eq_tests_w(tests);
+}
+
+H_REQUIRE_WCSNE(1_1, L"1", L"1");
+H_REQUIRE_WCSNE(1_2, L"1", L"2");
+H_REQUIRE_WCSNE(2_1, L"2", L"1");
+H_REQUIRE_WCSNE(2_2, L"2", L"2");
+H_REQUIRE_WCSNE_MSG(1_1, L"1", L"1", "1 matches 1");
+H_REQUIRE_WCSNE_MSG(1_2, L"1", L"2", "1 matches 2");
+H_REQUIRE_WCSNE_MSG(2_1, L"2", L"1", "2 matches 1");
+H_REQUIRE_WCSNE_MSG(2_2, L"2", L"2", "2 matches 2");
+const wchar_t* require_wcsne_var1 = L"9";
+const wchar_t* require_wcsne_var2 = L"9";
+H_REQUIRE_WCSNE(vars, require_wcsne_var1, require_wcsne_var2);
+
+ATF_TC(require_wcsne);
+ATF_TC_HEAD(require_wcsne, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Tests the ATF_REQUIRE_WCSNE and "
+                      "ATF_REQUIRE_WCSNE_MSG macros");
+}
+ATF_TC_BODY(require_wcsne, tc)
+{
+    struct require_eq_test tests[] = {
+        { H_REQUIRE_WCSNE_HEAD_NAME(1_1), H_REQUIRE_WCSNE_BODY_NAME(1_1), L"1",
+          L"1", "L\"1\" == L\"1\" \\(1 == 1\\)", false },
+        { H_REQUIRE_WCSNE_HEAD_NAME(1_2), H_REQUIRE_WCSNE_BODY_NAME(1_2), L"1",
+          L"2", "L\"1\" == L\"2\" \\(1 == 2\\)", true },
+        { H_REQUIRE_WCSNE_HEAD_NAME(2_1), H_REQUIRE_WCSNE_BODY_NAME(2_1), L"2",
+          L"1", "L\"2\" == L\"1\" \\(2 == 1\\)", true },
+        { H_REQUIRE_WCSNE_HEAD_NAME(2_2), H_REQUIRE_WCSNE_BODY_NAME(2_2), L"2",
+          L"2", "L\"2\" == L\"2\" \\(2 == 2\\)", false },
+        { H_REQUIRE_WCSNE_MSG_HEAD_NAME(1_1),
+          H_REQUIRE_WCSNE_MSG_BODY_NAME(1_1), L"1", L"1",
+          "L\"1\" == L\"1\" \\(1 == 1\\): 1 matches 1", false },
+        { H_REQUIRE_WCSNE_MSG_HEAD_NAME(1_2),
+          H_REQUIRE_WCSNE_MSG_BODY_NAME(1_2), L"1", L"2",
+          "L\"1\" == L\"2\" \\(1 == 2\\): 1 matches 2", true },
+        { H_REQUIRE_WCSNE_MSG_HEAD_NAME(2_1),
+          H_REQUIRE_WCSNE_MSG_BODY_NAME(2_1), L"2", L"1",
+          "L\"2\" == L\"1\" \\(2 == 1\\): 2 matches 1", true },
+        { H_REQUIRE_WCSNE_MSG_HEAD_NAME(2_2),
+          H_REQUIRE_WCSNE_MSG_BODY_NAME(2_2), L"2", L"2",
+          "L\"2\" == L\"2\" \\(2 == 2\\): 2 matches 2", false },
+        { H_REQUIRE_WCSNE_HEAD_NAME(vars), H_REQUIRE_WCSNE_BODY_NAME(vars),
+          require_wcsne_var1, require_wcsne_var2,
+          "require_wcsne_var1 == require_wcsne_var2 \\(9 == 9\\)", false },
         { NULL, NULL, 0, 0, "", false }
     };
     do_require_eq_tests_w(tests);
@@ -1219,16 +1662,24 @@ ATF_TP_ADD_TCS(tp)
     ATF_TP_ADD_TC(tp, check);
     ATF_TP_ADD_TC(tp, check_eq);
     ATF_TP_ADD_TC(tp, check_inteq);
+    ATF_TP_ADD_TC(tp, check_intne);
+    ATF_TP_ADD_TC(tp, check_ne);
     ATF_TP_ADD_TC(tp, check_streq);
+    ATF_TP_ADD_TC(tp, check_strne);
     ATF_TP_ADD_TC(tp, check_wcseq);
+    ATF_TP_ADD_TC(tp, check_wcsne);
     ATF_TP_ADD_TC(tp, check_errno);
     ATF_TP_ADD_TC(tp, check_match);
 
     ATF_TP_ADD_TC(tp, require);
     ATF_TP_ADD_TC(tp, require_eq);
     ATF_TP_ADD_TC(tp, require_inteq);
+    ATF_TP_ADD_TC(tp, require_intne);
+    ATF_TP_ADD_TC(tp, require_ne);
     ATF_TP_ADD_TC(tp, require_streq);
+    ATF_TP_ADD_TC(tp, require_strne);
     ATF_TP_ADD_TC(tp, require_wcseq);
+    ATF_TP_ADD_TC(tp, require_wcsne);
     ATF_TP_ADD_TC(tp, require_errno);
     ATF_TP_ADD_TC(tp, require_match);
 
