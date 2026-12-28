@@ -101,106 +101,105 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
         create_ctl_file("after");                           \
     }
 
-#define H_CHECK_HEAD_NAME(id)     ATF_TC_HEAD_NAME(h_check_##id)
-#define H_CHECK_BODY_NAME(id)     ATF_TC_BODY_NAME(h_check_##id)
-#define H_CHECK(id, condition)    H_DEF(check_##id, ATF_CHECK(condition))
+#define H_CHECK_HEAD_NAME(id)    ATF_TC_HEAD_NAME(h_check_##id)
+#define H_CHECK_BODY_NAME(id)    ATF_TC_BODY_NAME(h_check_##id)
+#define H_CHECK(id, condition)   H_DEF(check_##id, ATF_CHECK(condition))
 
-#define H_CHECK_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_msg_##id)
-#define H_CHECK_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_msg_##id)
-#define H_CHECK_MSG(id, condition, msg) \
-    H_DEF(check_msg_##id, ATF_CHECK_MSG(condition, msg))
-
-#define H_CHECK_EQ_HEAD_NAME(id)    ATF_TC_HEAD_NAME(h_check_eq_##id)
-#define H_CHECK_EQ_BODY_NAME(id)    ATF_TC_BODY_NAME(h_check_eq_##id)
-#define H_CHECK_EQ(id, v1, v2)      H_DEF(check_eq_##id, ATF_CHECK_EQ(v1, v2))
-
-#define H_CHECK_STREQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_streq_##id)
-#define H_CHECK_STREQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_streq_##id)
-#define H_CHECK_STREQ(id, v1, v2) \
-    H_DEF(check_streq_##id, ATF_CHECK_STREQ(v1, v2))
-
-#define H_CHECK_WCSEQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_wcseq_##id)
-#define H_CHECK_WCSEQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_wcseq_##id)
-#define H_CHECK_WCSEQ(id, v1, v2) \
-    H_DEF(check_wcseq_##id, ATF_CHECK_WCSEQ(v1, v2))
-
-#define H_CHECK_MATCH_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_match_##id)
-#define H_CHECK_MATCH_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_match_##id)
-#define H_CHECK_MATCH(id, v1, v2) \
-    H_DEF(check_match_##id, ATF_CHECK_MATCH(v1, v2))
+#define H_CHECK_EQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_eq_##id)
+#define H_CHECK_EQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_eq_##id)
+#define H_CHECK_EQ(id, v1, v2) \
+    H_DEF(check_eq_##id, ATF_CHECK_EQ(v1, v2)) /* NOLINT */
 
 #define H_CHECK_EQ_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_eq_msg_##id)
 #define H_CHECK_EQ_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_eq_msg_##id)
 #define H_CHECK_EQ_MSG(id, v1, v2, msg) \
     H_DEF(check_eq_msg_##id, ATF_CHECK_EQ_MSG(v1, v2, msg))
 
-#define H_CHECK_STREQ_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_streq_msg_##id)
-#define H_CHECK_STREQ_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_streq_msg_##id)
-#define H_CHECK_STREQ_MSG(id, v1, v2, msg) \
-    H_DEF(check_streq_msg_##id, ATF_CHECK_STREQ_MSG(v1, v2, msg))
+#define H_CHECK_ERRNO_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_errno_##id)
+#define H_CHECK_ERRNO_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_errno_##id)
+#define H_CHECK_ERRNO(id, exp_errno, bool_expr) \
+    H_DEF(check_errno_##id, ATF_CHECK_ERRNO(exp_errno, bool_expr))
 
-#define H_CHECK_WCSEQ_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_wcseq_msg_##id)
-#define H_CHECK_WCSEQ_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_wcseq_msg_##id)
-#define H_CHECK_WCSEQ_MSG(id, v1, v2, msg) \
-    H_DEF(check_wcseq_msg_##id, ATF_CHECK_WCSEQ_MSG(v1, v2, msg))
+#define H_CHECK_INTEQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_inteq_##id)
+#define H_CHECK_INTEQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_inteq_##id)
+#define H_CHECK_INTEQ(id, v1, v2) \
+    H_DEF(check_inteq_##id, ATF_CHECK_INTEQ(v1, v2))
+
+#define H_CHECK_INTEQ_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_inteq_msg_##id)
+#define H_CHECK_INTEQ_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_inteq_msg_##id)
+#define H_CHECK_INTEQ_MSG(id, v1, v2, msg) \
+    H_DEF(check_inteq_msg_##id, ATF_CHECK_INTEQ_MSG(v1, v2, msg))
+
+#define H_CHECK_MATCH_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_match_##id)
+#define H_CHECK_MATCH_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_match_##id)
+#define H_CHECK_MATCH(id, v1, v2) \
+    H_DEF(check_match_##id, ATF_CHECK_MATCH(v1, v2))
 
 #define H_CHECK_MATCH_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_match_msg_##id)
 #define H_CHECK_MATCH_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_match_msg_##id)
 #define H_CHECK_MATCH_MSG(id, v1, v2, msg) \
     H_DEF(check_match_msg_##id, ATF_CHECK_MATCH_MSG(v1, v2, msg))
 
-#define H_CHECK_ERRNO_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_errno_##id)
-#define H_CHECK_ERRNO_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_errno_##id)
-#define H_CHECK_ERRNO(id, exp_errno, bool_expr) \
-    H_DEF(check_errno_##id, ATF_CHECK_ERRNO(exp_errno, bool_expr))
+#define H_CHECK_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_msg_##id)
+#define H_CHECK_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_msg_##id)
+#define H_CHECK_MSG(id, condition, msg) \
+    H_DEF(check_msg_##id, ATF_CHECK_MSG(condition, msg))
 
-#define H_REQUIRE_HEAD_NAME(id)     ATF_TC_HEAD_NAME(h_require_##id)
-#define H_REQUIRE_BODY_NAME(id)     ATF_TC_BODY_NAME(h_require_##id)
-#define H_REQUIRE(id, condition)    H_DEF(require_##id, ATF_REQUIRE(condition))
+#define H_CHECK_STREQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_streq_##id)
+#define H_CHECK_STREQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_streq_##id)
+#define H_CHECK_STREQ(id, v1, v2) \
+    H_DEF(check_streq_##id, ATF_CHECK_STREQ(v1, v2))
 
-#define H_REQUIRE_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_msg_##id)
-#define H_REQUIRE_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_msg_##id)
-#define H_REQUIRE_MSG(id, condition, msg) \
-    H_DEF(require_msg_##id, ATF_REQUIRE_MSG(condition, msg))
+#define H_CHECK_STREQ_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_streq_msg_##id)
+#define H_CHECK_STREQ_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_streq_msg_##id)
+#define H_CHECK_STREQ_MSG(id, v1, v2, msg) \
+    H_DEF(check_streq_msg_##id, ATF_CHECK_STREQ_MSG(v1, v2, msg))
+
+#define H_CHECK_WCSEQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_wcseq_##id)
+#define H_CHECK_WCSEQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_wcseq_##id)
+#define H_CHECK_WCSEQ(id, v1, v2) \
+    H_DEF(check_wcseq_##id, ATF_CHECK_WCSEQ(v1, v2))
+
+#define H_CHECK_WCSEQ_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_check_wcseq_msg_##id)
+#define H_CHECK_WCSEQ_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_check_wcseq_msg_##id)
+#define H_CHECK_WCSEQ_MSG(id, v1, v2, msg) \
+    H_DEF(check_wcseq_msg_##id, ATF_CHECK_WCSEQ_MSG(v1, v2, msg))
+
+#define H_REQUIRE_HEAD_NAME(id)    ATF_TC_HEAD_NAME(h_require_##id)
+#define H_REQUIRE_BODY_NAME(id)    ATF_TC_BODY_NAME(h_require_##id)
+#define H_REQUIRE(id, condition)   H_DEF(require_##id, ATF_REQUIRE(condition))
 
 #define H_REQUIRE_EQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_eq_##id)
 #define H_REQUIRE_EQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_eq_##id)
 #define H_REQUIRE_EQ(id, v1, v2) \
     H_DEF(require_eq_##id, ATF_REQUIRE_EQ(v1, v2)) /* NOLINT */
 
-#define H_REQUIRE_STREQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_streq_##id)
-#define H_REQUIRE_STREQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_streq_##id)
-#define H_REQUIRE_STREQ(id, v1, v2) \
-    H_DEF(require_streq_##id, ATF_REQUIRE_STREQ(v1, v2))
-
-#define H_REQUIRE_WCSEQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_wcseq_##id)
-#define H_REQUIRE_WCSEQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_wcseq_##id)
-#define H_REQUIRE_WCSEQ(id, v1, v2) \
-    H_DEF(require_wcseq_##id, ATF_REQUIRE_WCSEQ(v1, v2))
-
-#define H_REQUIRE_MATCH_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_match_##id)
-#define H_REQUIRE_MATCH_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_match_##id)
-#define H_REQUIRE_MATCH(id, v1, v2) \
-    H_DEF(require_match_##id, ATF_REQUIRE_MATCH(v1, v2))
-
 #define H_REQUIRE_EQ_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_eq_msg_##id)
 #define H_REQUIRE_EQ_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_eq_msg_##id)
 #define H_REQUIRE_EQ_MSG(id, v1, v2, msg) \
     H_DEF(require_eq_msg_##id, ATF_REQUIRE_EQ_MSG(v1, v2, msg))
 
-#define H_REQUIRE_STREQ_MSG_HEAD_NAME(id) \
-    ATF_TC_HEAD_NAME(h_require_streq_msg_##id)
-#define H_REQUIRE_STREQ_MSG_BODY_NAME(id) \
-    ATF_TC_BODY_NAME(h_require_streq_msg_##id)
-#define H_REQUIRE_STREQ_MSG(id, v1, v2, msg) \
-    H_DEF(require_streq_msg_##id, ATF_REQUIRE_STREQ_MSG(v1, v2, msg))
+#define H_REQUIRE_ERRNO_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_errno_##id)
+#define H_REQUIRE_ERRNO_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_errno_##id)
+#define H_REQUIRE_ERRNO(id, exp_errno, bool_expr) \
+    H_DEF(require_errno_##id, ATF_REQUIRE_ERRNO(exp_errno, bool_expr))
 
-#define H_REQUIRE_WCSEQ_MSG_HEAD_NAME(id) \
-    ATF_TC_HEAD_NAME(h_require_wcseq_msg_##id)
-#define H_REQUIRE_WCSEQ_MSG_BODY_NAME(id) \
-    ATF_TC_BODY_NAME(h_require_wcseq_msg_##id)
-#define H_REQUIRE_WCSEQ_MSG(id, v1, v2, msg) \
-    H_DEF(require_wcseq_msg_##id, ATF_REQUIRE_WCSEQ_MSG(v1, v2, msg))
+#define H_REQUIRE_INTEQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_inteq_##id)
+#define H_REQUIRE_INTEQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_inteq_##id)
+#define H_REQUIRE_INTEQ(id, v1, v2) \
+    H_DEF(require_inteq_##id, ATF_REQUIRE_INTEQ(v1, v2))
+
+#define H_REQUIRE_INTEQ_MSG_HEAD_NAME(id) \
+    ATF_TC_HEAD_NAME(h_require_inteq_msg_##id)
+#define H_REQUIRE_INTEQ_MSG_BODY_NAME(id) \
+    ATF_TC_BODY_NAME(h_require_inteq_msg_##id)
+#define H_REQUIRE_INTEQ_MSG(id, v1, v2, msg) \
+    H_DEF(require_inteq_msg_##id, ATF_REQUIRE_INTEQ_MSG(v1, v2, msg))
+
+#define H_REQUIRE_MATCH_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_match_##id)
+#define H_REQUIRE_MATCH_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_match_##id)
+#define H_REQUIRE_MATCH(id, v1, v2) \
+    H_DEF(require_match_##id, ATF_REQUIRE_MATCH(v1, v2))
 
 #define H_REQUIRE_MATCH_MSG_HEAD_NAME(id) \
     ATF_TC_HEAD_NAME(h_require_match_msg_##id)
@@ -209,10 +208,34 @@ init_and_run_h_tc(const char* name, void (*head)(atf_tc_t*),
 #define H_REQUIRE_MATCH_MSG(id, v1, v2, msg) \
     H_DEF(require_match_msg_##id, ATF_REQUIRE_MATCH_MSG(v1, v2, msg))
 
-#define H_REQUIRE_ERRNO_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_errno_##id)
-#define H_REQUIRE_ERRNO_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_errno_##id)
-#define H_REQUIRE_ERRNO(id, exp_errno, bool_expr) \
-    H_DEF(require_errno_##id, ATF_REQUIRE_ERRNO(exp_errno, bool_expr))
+#define H_REQUIRE_MSG_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_msg_##id)
+#define H_REQUIRE_MSG_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_msg_##id)
+#define H_REQUIRE_MSG(id, condition, msg) \
+    H_DEF(require_msg_##id, ATF_REQUIRE_MSG(condition, msg))
+
+#define H_REQUIRE_STREQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_streq_##id)
+#define H_REQUIRE_STREQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_streq_##id)
+#define H_REQUIRE_STREQ(id, v1, v2) \
+    H_DEF(require_streq_##id, ATF_REQUIRE_STREQ(v1, v2))
+
+#define H_REQUIRE_STREQ_MSG_HEAD_NAME(id) \
+    ATF_TC_HEAD_NAME(h_require_streq_msg_##id)
+#define H_REQUIRE_STREQ_MSG_BODY_NAME(id) \
+    ATF_TC_BODY_NAME(h_require_streq_msg_##id)
+#define H_REQUIRE_STREQ_MSG(id, v1, v2, msg) \
+    H_DEF(require_streq_msg_##id, ATF_REQUIRE_STREQ_MSG(v1, v2, msg))
+
+#define H_REQUIRE_WCSEQ_HEAD_NAME(id) ATF_TC_HEAD_NAME(h_require_wcseq_##id)
+#define H_REQUIRE_WCSEQ_BODY_NAME(id) ATF_TC_BODY_NAME(h_require_wcseq_##id)
+#define H_REQUIRE_WCSEQ(id, v1, v2) \
+    H_DEF(require_wcseq_##id, ATF_REQUIRE_WCSEQ(v1, v2))
+
+#define H_REQUIRE_WCSEQ_MSG_HEAD_NAME(id) \
+    ATF_TC_HEAD_NAME(h_require_wcseq_msg_##id)
+#define H_REQUIRE_WCSEQ_MSG_BODY_NAME(id) \
+    ATF_TC_BODY_NAME(h_require_wcseq_msg_##id)
+#define H_REQUIRE_WCSEQ_MSG(id, v1, v2, msg) \
+    H_DEF(require_wcseq_msg_##id, ATF_REQUIRE_WCSEQ_MSG(v1, v2, msg))
 
 /* ---------------------------------------------------------------------
  * Test cases for the ATF_{CHECK,REQUIRE}_ERRNO macros.
@@ -454,6 +477,40 @@ do_check_eq_tests_w(const struct check_eq_test* tests)
     }
 }
 
+struct check_inteq_test {
+    void (*head)(atf_tc_t*);
+    void (*body)(const atf_tc_t*);
+    const intmax_t v1;
+    const intmax_t v2;
+    const char* msg;
+    bool ok;
+};
+
+static void
+do_check_inteq_tests(const struct check_inteq_test* tests)
+{
+    for (const struct check_inteq_test* t = &tests[0]; t->head != NULL; t++) {
+        printf("Checking with %jd, %jd and expecting %s\n", t->v1, t->v2,
+               t->ok ? "true" : "false");
+
+        init_and_run_h_tc("h_check", t->head, t->body);
+
+        ATF_CHECK(exists("before"));
+        ATF_CHECK(exists("after"));
+
+        if (t->ok) {
+            ATF_REQUIRE(atf_utils_grep_file("^passed", "result"));
+        } else {
+            ATF_REQUIRE(atf_utils_grep_file("^failed", "result"));
+            ATF_CHECK(atf_utils_grep_file(
+                "Check failed: .*macros_test.c:[0-9]+: %s$", "error", t->msg));
+        }
+
+        ATF_CHECK(unlink("before") != -1);
+        ATF_CHECK(unlink("after") != -1);
+    }
+}
+
 H_CHECK_EQ(1_1, 1, 1);
 H_CHECK_EQ(1_2, 1, 2);
 H_CHECK_EQ(2_1, 2, 1);
@@ -492,6 +549,46 @@ ATF_TC_BODY(check_eq, tc)
         { NULL, NULL, 0, 0, "", false }
     };
     do_check_eq_tests(tests);
+}
+
+H_CHECK_INTEQ(1_1, 1, 1);
+H_CHECK_INTEQ(1_2, 1, 2);
+H_CHECK_INTEQ(2_1, 2, 1);
+H_CHECK_INTEQ(2_2, 2, 2);
+H_CHECK_INTEQ_MSG(1_1, 1, 1, "1 does not match 1");
+H_CHECK_INTEQ_MSG(1_2, 1, 2, "1 does not match 2");
+H_CHECK_INTEQ_MSG(2_1, 2, 1, "2 does not match 1");
+H_CHECK_INTEQ_MSG(2_2, 2, 2, "2 does not match 2");
+
+ATF_TC(check_inteq);
+ATF_TC_HEAD(check_inteq, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Tests the ATF_CHECK_INTEQ and "
+                      "ATF_CHECK_INTEQ_MSG macros");
+}
+ATF_TC_BODY(check_inteq, tc)
+{
+    struct check_inteq_test tests[] = {
+        { H_CHECK_INTEQ_HEAD_NAME(1_1), H_CHECK_INTEQ_BODY_NAME(1_1), 1, 1,
+          "1 != 1 \\(1 != 1\\)", true },
+        { H_CHECK_INTEQ_HEAD_NAME(1_2), H_CHECK_INTEQ_BODY_NAME(1_2), 1, 2,
+          "1 != 2 \\(1 != 2\\)", false },
+        { H_CHECK_INTEQ_HEAD_NAME(2_1), H_CHECK_INTEQ_BODY_NAME(2_1), 2, 1,
+          "2 != 1 \\(2 != 1\\)", false },
+        { H_CHECK_INTEQ_HEAD_NAME(2_2), H_CHECK_INTEQ_BODY_NAME(2_2), 2, 2,
+          "2 != 2 \\(2 != 2\\)", true },
+        { H_CHECK_INTEQ_MSG_HEAD_NAME(1_1), H_CHECK_INTEQ_MSG_BODY_NAME(1_1), 1,
+          1, "1 != 1 \\(1 != 1\\): 1 does not match 1", true },
+        { H_CHECK_INTEQ_MSG_HEAD_NAME(1_2), H_CHECK_INTEQ_MSG_BODY_NAME(1_2), 1,
+          2, "1 != 2 \\(1 != 2\\): 1 does not match 2", false },
+        { H_CHECK_INTEQ_MSG_HEAD_NAME(2_1), H_CHECK_INTEQ_MSG_BODY_NAME(2_1), 2,
+          1, "2 != 1 \\(2 != 1\\): 2 does not match 1", false },
+        { H_CHECK_INTEQ_MSG_HEAD_NAME(2_2), H_CHECK_INTEQ_MSG_BODY_NAME(2_2), 2,
+          2, "2 != 2 \\(2 != 2\\): 2 does not match 2", true },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_check_inteq_tests(tests);
 }
 
 H_CHECK_STREQ(1_1, "1", "1");
@@ -754,6 +851,40 @@ do_require_eq_tests_w(const struct require_eq_test* tests)
     }
 }
 
+struct require_inteq_test {
+    void (*head)(atf_tc_t*);
+    void (*body)(const atf_tc_t*);
+    const intmax_t v1;
+    const intmax_t v2;
+    const char* msg;
+    bool ok;
+};
+
+static void
+do_require_inteq_tests(const struct require_inteq_test* tests)
+{
+    for (const struct require_inteq_test* t = &tests[0]; t->head != NULL; t++) {
+        printf("Checking with %jd, %jd and expecting %s\n", t->v1, t->v2,
+               t->ok ? "true" : "false");
+
+        init_and_run_h_tc("h_require", t->head, t->body);
+
+        ATF_REQUIRE(exists("before"));
+        if (t->ok) {
+            ATF_REQUIRE(atf_utils_grep_file("^passed", "result"));
+            ATF_REQUIRE(exists("after"));
+        } else {
+            ATF_REQUIRE(atf_utils_grep_file(
+                "^failed: .*macros_test.c:[0-9]+: %s$", "result", t->msg));
+            ATF_REQUIRE(!exists("after"));
+        }
+
+        ATF_REQUIRE(unlink("before") != -1);
+        if (t->ok)
+            ATF_REQUIRE(unlink("after") != -1);
+    }
+}
+
 H_REQUIRE_EQ(1_1, 1, 1);
 H_REQUIRE_EQ(1_2, 1, 2);
 H_REQUIRE_EQ(2_1, 2, 1);
@@ -792,6 +923,50 @@ ATF_TC_BODY(require_eq, tc)
         { NULL, NULL, 0, 0, "", false }
     };
     do_require_eq_tests(tests);
+}
+
+H_REQUIRE_INTEQ(1_1, 1, 1);
+H_REQUIRE_INTEQ(1_2, 1, 2);
+H_REQUIRE_INTEQ(2_1, 2, 1);
+H_REQUIRE_INTEQ(2_2, 2, 2);
+H_REQUIRE_INTEQ_MSG(1_1, 1, 1, "1 does not match 1");
+H_REQUIRE_INTEQ_MSG(1_2, 1, 2, "1 does not match 2");
+H_REQUIRE_INTEQ_MSG(2_1, 2, 1, "2 does not match 1");
+H_REQUIRE_INTEQ_MSG(2_2, 2, 2, "2 does not match 2");
+
+ATF_TC(require_inteq);
+ATF_TC_HEAD(require_inteq, tc)
+{
+    atf_tc_set_md_var(tc, "descr",
+                      "Tests the ATF_REQUIRE_INTEQ and "
+                      "ATF_REQUIRE_INTEQ_MSG macros");
+}
+ATF_TC_BODY(require_inteq, tc)
+{
+    struct require_inteq_test tests[] = {
+        { H_REQUIRE_INTEQ_HEAD_NAME(1_1), H_REQUIRE_INTEQ_BODY_NAME(1_1), 1, 1,
+          "1 != 1 \\(1 != 1\\)", true },
+        { H_REQUIRE_INTEQ_HEAD_NAME(1_2), H_REQUIRE_INTEQ_BODY_NAME(1_2), 1, 2,
+          "1 != 2 \\(1 != 2\\)", false },
+        { H_REQUIRE_INTEQ_HEAD_NAME(2_1), H_REQUIRE_INTEQ_BODY_NAME(2_1), 2, 1,
+          "2 != 1 \\(2 != 1\\)", false },
+        { H_REQUIRE_INTEQ_HEAD_NAME(2_2), H_REQUIRE_INTEQ_BODY_NAME(2_2), 2, 2,
+          "2 != 2 \\(2 != 2\\)", true },
+        { H_REQUIRE_INTEQ_MSG_HEAD_NAME(1_1),
+          H_REQUIRE_INTEQ_MSG_BODY_NAME(1_1), 1, 1,
+          "1 != 1 \\(1 != 1\\): 1 does not match 1", true },
+        { H_REQUIRE_INTEQ_MSG_HEAD_NAME(1_2),
+          H_REQUIRE_INTEQ_MSG_BODY_NAME(1_2), 1, 2,
+          "1 != 2 \\(1 != 2\\): 1 does not match 2", false },
+        { H_REQUIRE_INTEQ_MSG_HEAD_NAME(2_1),
+          H_REQUIRE_INTEQ_MSG_BODY_NAME(2_1), 2, 1,
+          "2 != 1 \\(2 != 1\\): 2 does not match 1", false },
+        { H_REQUIRE_INTEQ_MSG_HEAD_NAME(2_2),
+          H_REQUIRE_INTEQ_MSG_BODY_NAME(2_2), 2, 2,
+          "2 != 2 \\(2 != 2\\): 2 does not match 2", true },
+        { NULL, NULL, 0, 0, "", false }
+    };
+    do_require_inteq_tests(tests);
 }
 
 H_REQUIRE_STREQ(1_1, "1", "1");
@@ -1043,6 +1218,7 @@ ATF_TP_ADD_TCS(tp)
 {
     ATF_TP_ADD_TC(tp, check);
     ATF_TP_ADD_TC(tp, check_eq);
+    ATF_TP_ADD_TC(tp, check_inteq);
     ATF_TP_ADD_TC(tp, check_streq);
     ATF_TP_ADD_TC(tp, check_wcseq);
     ATF_TP_ADD_TC(tp, check_errno);
@@ -1050,6 +1226,7 @@ ATF_TP_ADD_TCS(tp)
 
     ATF_TP_ADD_TC(tp, require);
     ATF_TP_ADD_TC(tp, require_eq);
+    ATF_TP_ADD_TC(tp, require_inteq);
     ATF_TP_ADD_TC(tp, require_streq);
     ATF_TP_ADD_TC(tp, require_wcseq);
     ATF_TP_ADD_TC(tp, require_errno);

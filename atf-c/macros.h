@@ -28,6 +28,7 @@
 #if !defined(ATF_C_MACROS_H)
 #define ATF_C_MACROS_H
 
+#include <stdint.h>  /* For `intmax_t`. */
 #include <string.h>
 
 /* clang-format: off */
