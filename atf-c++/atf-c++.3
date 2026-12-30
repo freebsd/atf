@@ -314,19 +314,19 @@ The test case finalizes either when the body reaches its end, at which
 point the test is assumed to have
 .Em passed ,
 or at any explicit call to
-.Fn ATF_PASS ,
-.Fn ATF_FAIL
+.Fn atf::tc::pass ,
+.Fn atf::tc::fail
 or
-.Fn ATF_SKIP .
-These three macros terminate the execution of the test case immediately.
+.Fn atf::tc::skip .
+These three methods terminate the execution of the test case immediately.
 The cleanup routine will be processed afterwards in a completely automated
 way, regardless of the test case's termination reason.
 .Pp
-.Fn ATF_PASS
+.Fn atf::tc::pass
 does not take any parameters.
-.Fn ATF_FAIL
+.Fn atf::tc::fail
 and
-.Fn ATF_SKIP
+.Fn atf::tc::skip
 take a single string that describes why the test case failed or
 was skipped, respectively.
 It is very important to provide a clear error message in both cases so that
@@ -340,10 +340,10 @@ Each test case has an internal state called
 that describes what the test case expectations are at any point in time.
 The value of this property can change during execution by any of:
 .Bl -tag -width indent
-.It Fn expect_death "reason"
+.It Fn atf::tc::expect_death "reason"
 Expects the test case to exit prematurely regardless of the nature of the
 exit.
-.It Fn expect_exit "exitcode" "reason"
+.It Fn atf::tc::expect_exit "exitcode" "reason"
 Expects the test case to exit cleanly.
 If
 .Va exitcode
@@ -352,7 +352,7 @@ is not
 the runtime engine will validate that the exit code of the test case
 matches the one provided in this call.
 Otherwise, the exact value will be ignored.
-.It Fn expect_fail "reason"
+.It Fn atf::tc::expect_fail "reason"
 Any failure (be it fatal or non-fatal) raised in this mode is recorded.
 However, such failures do not report the test case as failed; instead, the
 test case finalizes cleanly and is reported as
@@ -371,7 +371,7 @@ adjusted to the new conditions.
 In this situation, it is useful, for example, to set
 .Fa reason
 as the bug number for tracking purposes.
-.It Fn expect_pass
+.It Fn atf::tc::expect_pass
 This is the normal mode of execution.
 In this mode, any failure is reported as such to the user and the test case
 is marked as
@@ -380,7 +380,7 @@ is marked as
 Any failure or timeout during the execution of the test case will be
 considered as if a race condition has been triggered and reported as such.
 If no problems arise, the test will continue execution as usual.
-.It Fn expect_signal "signo" "reason"
+.It Fn atf::tc::expect_signal "signo" "reason"
 Expects the test case to terminate due to the reception of a signal.
 If
 .Va signo
@@ -389,7 +389,7 @@ is not
 the runtime engine will validate that the signal that terminated the test
 case matches the one provided in this call.
 Otherwise, the exact value will be ignored.
-.It Fn expect_timeout "reason"
+.It Fn atf::tc::expect_timeout "reason"
 Expects the test case to execute for longer than its timeout.
 .El
 .Ss Helper macros for common checks
