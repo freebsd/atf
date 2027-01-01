@@ -107,6 +107,7 @@ static void format_reason_fmt(atf_dynstr_t*, const char*, const size_t,
 static void errno_test(struct context*, const char*, const size_t, const int,
                        const char*, const bool,
                        void (*)(struct context*, atf_dynstr_t*));
+static atf_error_t check_feature(struct context*, const char*);
 static atf_error_t check_kmod(struct context*, const char*);
 static atf_error_t check_prog_in_dir(const char*, void*);
 static atf_error_t check_prog(struct context*, const char*);
@@ -498,7 +499,22 @@ api_not_implemented(struct context* ctx)
 #endif
 
 #if defined(__FreeBSD__)
-atf_error_t
+static atf_error_t
+check_feature(struct context* ctx, const char* os_feature)
+{
+    atf_dynstr_t reason;
+
+    if (!feature_present(os_feature)) {
+        format_reason_fmt(&reason, NULL, 0,
+                          "The required OS feature %s is not present",
+                          os_feature);
+        fail_requirement(ctx, &reason);
+    }
+
+    return atf_no_error();
+}
+
+static atf_error_t
 check_kmod(struct context* ctx, const char* kmod)
 {
     struct kld_file_stat fstat = { .version = sizeof(fstat) };
@@ -533,8 +549,14 @@ done:
     return atf_no_error();
 }
 #else
-atf_error_t
+static atf_error_t
 check_kmod(struct context* ctx, const char* kmod ATF_DEFS_ATTRIBUTE_UNUSED)
+{
+    return api_not_implemented(ctx);
+}
+
+static atf_error_t
+check_feature(struct context* ctx, const char* kmod ATF_DEFS_ATTRIBUTE_UNUSED)
 {
     return api_not_implemented(ctx);
 }
@@ -921,6 +943,7 @@ static void _atf_tc_fail_requirement(struct context*, const char*, const size_t,
                                      const char*,
                                      va_list) ATF_DEFS_ATTRIBUTE_NORETURN;
 static void _atf_tc_pass(struct context*) ATF_DEFS_ATTRIBUTE_NORETURN;
+static void _atf_tc_require_feature(struct context*, const char*);
 static void _atf_tc_require_kmod(struct context*, const char*);
 static void _atf_tc_require_prog(struct context*, const char*);
 static void _atf_tc_skip(struct context*, const char*,
@@ -998,6 +1021,12 @@ _atf_tc_pass(struct context* ctx)
 {
     pass(ctx);
     UNREACHABLE;
+}
+
+static void
+_atf_tc_require_feature(struct context* ctx, const char* os_feature)
+{
+    check_fatal_error(check_feature(ctx, os_feature));
 }
 
 static void
@@ -1254,6 +1283,14 @@ atf_tc_pass(void)
     PRE(Current.tc != NULL);
 
     _atf_tc_pass(&Current);
+}
+
+void
+atf_tc_require_feature(const char* os_feature)
+{
+    PRE(Current.tc != NULL);
+
+    _atf_tc_require_feature(&Current, os_feature);
 }
 
 void
