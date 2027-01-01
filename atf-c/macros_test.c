@@ -688,7 +688,8 @@ H_CHECK_INTNE_MSG(2_2, 2, 2, "2 matches 2");
 ATF_TC(check_intne);
 ATF_TC_HEAD(check_intne, tc)
 {
-    atf_tc_set_md_var(tc, "descr",
+    atf_tc_set_md_var(
+        tc, "descr",
         "Tests the ATF_CHECK_INTNE and ATF_CHECK_INTNE_MSG macros");
 }
 ATF_TC_BODY(check_intne, tc)
@@ -724,11 +725,12 @@ H_CHECK_NE_MSG(1_2, 1, 2, "1 matches 2");
 H_CHECK_NE_MSG(2_1, 2, 1, "2 matches 1");
 H_CHECK_NE_MSG(2_2, 2, 2, "2 matches 2");
 
-ATF_TC(check_ne);;
+ATF_TC(check_ne);
+;
 ATF_TC_HEAD(check_ne, tc)
 {
     atf_tc_set_md_var(tc, "descr",
-        "Tests the ATF_CHECK_NE and ATF_CHECK_NE_MSG macros");
+                      "Tests the ATF_CHECK_NE and ATF_CHECK_NE_MSG macros");
 }
 ATF_TC_BODY(check_ne, tc)
 {
@@ -869,7 +871,8 @@ H_CHECK_WCSEQ(vars, check_wcseq_var1, check_wcseq_var2);
 ATF_TC(check_wcseq);
 ATF_TC_HEAD(check_wcseq, tc)
 {
-    atf_tc_set_md_var(tc, "descr",
+    atf_tc_set_md_var(
+        tc, "descr",
         "Tests the ATF_CHECK_WCSEQ and ATF_CHECK_WCSEQ_MSG macros");
 }
 ATF_TC_BODY(check_wcseq, tc)
@@ -918,7 +921,8 @@ H_CHECK_WCSNE(vars, check_wcsne_var1, check_wcsne_var2);
 ATF_TC(check_wcsne);
 ATF_TC_HEAD(check_wcsne, tc)
 {
-    atf_tc_set_md_var(tc, "descr",
+    atf_tc_set_md_var(
+        tc, "descr",
         "Tests the ATF_CHECK_WCSNE and ATF_CHECK_WCSNE_MSG macros");
 }
 ATF_TC_BODY(check_wcsne, tc)
@@ -933,17 +937,13 @@ ATF_TC_BODY(check_wcsne, tc)
         { H_CHECK_WCSNE_HEAD_NAME(2_2), H_CHECK_WCSNE_BODY_NAME(2_2), L"2",
           L"2", "L\"2\" == L\"2\" \\(2 == 2\\)", false },
         { H_CHECK_WCSNE_MSG_HEAD_NAME(1_1), H_CHECK_WCSNE_MSG_BODY_NAME(1_1),
-          L"1", L"1", "L\"1\" == L\"1\" \\(1 == 1\\): 1 matches 1",
-          false },
+          L"1", L"1", "L\"1\" == L\"1\" \\(1 == 1\\): 1 matches 1", false },
         { H_CHECK_WCSNE_MSG_HEAD_NAME(1_2), H_CHECK_WCSNE_MSG_BODY_NAME(1_2),
-          L"1", L"2", "L\"1\" == L\"2\" \\(1 == 2\\): 1 matches 2",
-          true },
+          L"1", L"2", "L\"1\" == L\"2\" \\(1 == 2\\): 1 matches 2", true },
         { H_CHECK_WCSNE_MSG_HEAD_NAME(2_1), H_CHECK_WCSNE_MSG_BODY_NAME(2_1),
-          L"2", L"1", "L\"2\" == L\"1\" \\(2 == 1\\): 2 matches 1",
-          true },
+          L"2", L"1", "L\"2\" == L\"1\" \\(2 == 1\\): 2 matches 1", true },
         { H_CHECK_WCSNE_MSG_HEAD_NAME(2_2), H_CHECK_WCSNE_MSG_BODY_NAME(2_2),
-          L"2", L"2", "L\"2\" == L\"2\" \\(2 == 2\\): 2 matches 2",
-          false },
+          L"2", L"2", "L\"2\" == L\"2\" \\(2 == 2\\): 2 matches 2", false },
         { H_CHECK_WCSNE_HEAD_NAME(vars), H_CHECK_WCSNE_BODY_NAME(vars),
           check_wcsne_var1, check_wcsne_var2,
           "check_wcsne_var1 == check_wcsne_var2 \\(9 == 9\\)", false },

@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: BSD-2-Clause
 
+# shellcheck disable=SC2312
+
 set -eux
 
 VERSION_MAJOR="$(uname -r | sed -Ee 's/\..+//')"

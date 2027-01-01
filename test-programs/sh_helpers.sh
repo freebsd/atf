@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 # shellcheck shell=dash
+# shellcheck disable=SC2312
 
 # -------------------------------------------------------------------------
 # Helper tests for "t_cleanup".

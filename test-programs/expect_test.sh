@@ -24,7 +24,13 @@ expect_pass_body() {
 
         # atf-sh does not support non-fatal failures yet; skip checks for
         # such conditions.
-        case "${h}" in *sh_helpers*) continue ;; esac
+        case "${h}" in
+        *sh_helpers*)
+            continue
+            ;;
+        *)
+            ;;
+        esac
 
         atf_check -s eq:1 -o empty -e match:"Some reason" \
             "${h}" -r result expect_pass_but_fail_check
@@ -44,7 +50,13 @@ expect_fail_body() {
 
         # atf-sh does not support non-fatal failures yet; skip checks for
         # such conditions.
-        case "${h}" in *sh_helpers*) continue ;; esac
+        case "${h}" in
+        *sh_helpers*)
+            continue
+            ;;
+        *)
+            ;;
+        esac
 
         atf_check -s eq:0 -e match:"Expected check failure: Fail first: abc" \
             -e match:"Expected check failure: And fail again: def" \

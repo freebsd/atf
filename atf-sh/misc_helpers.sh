@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 # shellcheck shell=dash
-# shellcheck disable=SC1091,SC2016,SC2034
+# shellcheck disable=SC1091,SC2016,SC2034,SC2312
 
 # -------------------------------------------------------------------------
 # Helper tests for "t_atf_check".
@@ -185,6 +185,8 @@ atf_check_flush_stdout_body()
 # -------------------------------------------------------------------------
 # Helper tests for "t_config".
 # -------------------------------------------------------------------------
+
+: "${TEST_VARIABLE:=unset-variable}"
 
 atf_test_case config_get
 config_get_head()

@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 # shellcheck shell=dash
+# shellcheck disable=SC2312
 
 # TODO: Bring in the checks in the bootstrap testsuite for atf_check.
 

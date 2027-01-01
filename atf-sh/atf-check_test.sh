@@ -104,7 +104,7 @@ sflag_ignore_body()
 {
     h_pass 'true' -s ignore
     h_pass 'false' -s ignore
-    if ${Atf_Check} -s ignored -x 'kill $$'; then
+    if "${Atf_Check}" -s ignored -x 'kill $$'; then
         atf_fail "Signal not ignored"
     fi
 }
@@ -139,13 +139,13 @@ xflag_head()
 }
 xflag_body()
 {
-    ${Atf_Check} -s ne:0 -o ignore -e ignore "echo foo 2>&1" || \
+    "${Atf_Check}" -s ne:0 -o ignore -e ignore "echo foo 2>&1" || \
         atf_fail "Shell command succeeded without -x"
 
-    ${Atf_Check} -e inline:"foo\n" -x "echo foo 1>&2" || \
+    "${Atf_Check}" -e inline:"foo\n" -x "echo foo 1>&2" || \
         atf_fail "Cannot run command with -x"
 
-    ${Atf_Check} -o inline:"foo\n" -x echo foo || \
+    "${Atf_Check}" -o inline:"foo\n" -x echo foo || \
         atf_fail "Using -x does not respect all provided arguments"
 }
 
@@ -160,7 +160,7 @@ vflag_body()
     expected='stdout:\noutput\n\nstderr:\nerror\n\n'
 
     # Successful checks are silent on stderr without -v.
-    atf_check -o ignore -e empty ${Atf_Check} \
+    atf_check -o ignore -e empty "${Atf_Check}" \
         -o ignore -e ignore -x "${cmd}"
 
     # With -v, both streams are shown even when their checks pass.
@@ -168,7 +168,7 @@ vflag_body()
         -v -o inline:"output\n" -e inline:"error\n" -x "${cmd}"
 
     # An expected nonzero exit status also allows verbose output.
-    atf_check -o ignore -e inline:"${expected}" ${Atf_Check} \
+    atf_check -o ignore -e inline:"${expected}" "${Atf_Check}" \
         -v -s exit:7 -o inline:"output\n" -e inline:"error\n" \
         -x "${cmd}; exit 7"
 }
@@ -183,7 +183,7 @@ vflag_save_body()
     expected='stdout:\noutput\n\nstderr:\nerror\n\n'
 
     # Both streams are shown while being saved to files.
-    atf_check -o ignore -e inline:"${expected}" ${Atf_Check} \
+    atf_check -o ignore -e inline:"${expected}" "${Atf_Check}" \
         -v -o save:out -e save:err -x 'echo output; echo error >&2'
 
     # Verbose output does not change the saved streams.
@@ -202,7 +202,7 @@ vflag_empty_body()
 
     # Empty streams still have headers and separators.
     atf_check -o ignore -e inline:"${expected}" \
-        ${Atf_Check} -v true
+        "${Atf_Check}" -v true
 }
 
 atf_test_case vflag_no_newline
@@ -216,7 +216,7 @@ vflag_no_newline_body()
 
     # Streams without trailing newlines remain separated.
     atf_check -o ignore -e inline:"${expected}" \
-        ${Atf_Check} -v -o ignore -e ignore \
+        "${Atf_Check}" -v -o ignore -e ignore \
         -x 'printf output; printf error >&2'
 }
 
@@ -501,7 +501,7 @@ stdin_head()
 }
 stdin_body()
 {
-    echo "hello" | ${Atf_Check} -o match:"hello" cat || \
+    echo "hello" | "${Atf_Check}" -o match:"hello" cat || \
         atf_fail "atf-check does not seem to respect stdin"
 }
 
@@ -513,8 +513,8 @@ unusual_umask_head()
 unusual_umask_body()
 {
     for mask in 022 027 0222 0177 0777 ; do
-        umask ${mask}
-        ${Atf_Check} true || \
+        umask "${mask}"
+        "${Atf_Check}" true || \
             atf_fail "atf-check failed with umask ${mask}"
     done
     umask 022
