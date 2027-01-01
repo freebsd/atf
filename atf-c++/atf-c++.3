@@ -1,9 +1,9 @@
 .\" Copyright (c) 2008-2017 The NetBSD Foundation, Inc.
-.\" Copyright (c) 2020-2026 The FreeBSD Foundation, Inc.
+.\" Copyright (c) 2020-2027 The FreeBSD Foundation, Inc.
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-2-Clause
-.Dd December 28, 2026
+.Dd January 1, 2027
 .Dt ATF-C++ 3
 .Os
 .Sh NAME
@@ -376,10 +376,6 @@ This is the normal mode of execution.
 In this mode, any failure is reported as such to the user and the test case
 is marked as
 .Sq failed .
-.It Fn expect_race "reason"
-Any failure or timeout during the execution of the test case will be
-considered as if a race condition has been triggered and reported as such.
-If no problems arise, the test will continue execution as usual.
 .It Fn expect_signal "signo" "reason"
 Expects the test case to terminate due to the reception of a signal.
 If
