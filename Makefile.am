@@ -41,7 +41,6 @@ PHONY_TARGETS =
 
 ACLOCAL_AMFLAGS = -I m4
 
-include admin/Makefile.am.inc
 include atf-c/Makefile.am.inc
 include atf-c++/Makefile.am.inc
 include atf-sh/Makefile.am.inc
@@ -65,7 +64,8 @@ TESTS_ENVIRONMENT = PATH=$(prefix)/bin:$${PATH} \
                     PKG_CONFIG_PATH=$(prefix)/lib/pkgconfig
 
 if HAVE_ASAN
-# NB: the trailing comma is intentional. I hate automake not allowing `:=` use on subsequent lines.
+# NB: the trailing comma is intentional. I hate automake not allowing `:=` use
+# on subsequent lines.
 if HAVE_LSAN
 ASAN_LEAK_OPTIONS = detect_leaks=1,
 else
@@ -104,7 +104,8 @@ installcheck-kyua:
 	    cd $(pkgtestsdir) && $(TESTS_ENVIRONMENT) \
 		    $(KYUA) --config='$(KYUA_TEST_CONFIG_FILE)' \
 		    report-junit --output="$$JUNIT_OUTPUT"; \
-	    sed -i '.orig' 's/encoding="iso-8859-1"/encoding="utf-8"/' "$$JUNIT_OUTPUT"; \
+	    sed -i '.orig' 's/encoding="iso-8859-1"/encoding="utf-8"/' \
+	        "$$JUNIT_OUTPUT"; \
 	    rm -f "$$JUNIT_OUTPUT.orig"; \
 	fi; \
 	cd $(pkgtestsdir) && $(TESTS_ENVIRONMENT) \

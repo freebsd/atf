@@ -29,11 +29,18 @@
 
 name: Make distcheck
 "on":
-    pull_request:
-        branches:
-            - master
-    push:
+    workflow_call:
+        inputs:
+            run_sanitizer_build:
+                description: "Run the sanitizer build"
+                required: true
+                type: boolean
     workflow_dispatch:
+        inputs:
+            run_sanitizer_build:
+                description: "Run the sanitizer build"
+                required: true
+                type: boolean
 
 env:
     PREFIX: ${{ github.workspace }}/root
@@ -100,22 +107,27 @@ jobs:
             - name: Checking out Project source
               uses: actions/checkout@v7
               with:
-                  fetch-depth: 10
                   path: project-src
 
             - name: Build project dependencies (ATF, etc) from source
               uses: ./project-src/.github/actions/distcheck/prepare
               if: ${{ matrix.build-dependencies-from-source }}
               timeout-minutes: 30
+              with:
+                  prefix: /usr/local
 
             - name: Distcheck (sanitizers off)
               uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
+              with:
+                  prefix: /usr/local
 
             - name: Distcheck (sanitizers on)
               uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
+              if: ${{ inputs.run_sanitizer_build }}
               with:
+                  prefix: /usr/local
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
 
     Ubuntu:
@@ -208,22 +220,27 @@ jobs:
             - name: Checking out Project source
               uses: actions/checkout@v7
               with:
-                  fetch-depth: 10
                   path: project-src
 
             - name: Build project dependencies (ATF, etc) from source
               uses: ./project-src/.github/actions/distcheck/prepare
               if: ${{ matrix.build-dependencies-from-source }}
               timeout-minutes: 30
+              with:
+                  prefix: /usr/local
 
             - name: Distcheck (sanitizers off)
               uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
+              with:
+                  prefix: /usr/local
 
             - name: Distcheck (sanitizers on)
               uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
+              if: ${{ inputs.run_sanitizer_build }}
               with:
+                  prefix: /usr/local
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
 
     FreeBSD:
@@ -305,14 +322,12 @@ jobs:
             - name: Checking out Project source
               uses: actions/checkout@v7
               with:
-                  fetch-depth: 10
                   path: project-src
 
             - name: Start FreeBSD ${{ matrix.release }} VM
-              # yamllint disable-line rule:line-length
+              # yamllint disable rule:line-length
               uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b  # v1.6.0
               with:
-                  # yamllint disable-line rule:line-length
                   envs: 'ATF_SRCDIR KYUA_SRCDIR LUTOK_SRCDIR PREFIX PROJECT_SRCDIR AR CC CPP CXX NM OBJDUMP RANLIB STRIP JOB_NAME'
                   prepare: |
                       if [ "${{ matrix.build-dependencies-from-source }}" != true ]; then
@@ -332,16 +347,34 @@ jobs:
                   # - ngie (2026-08-16)
                   sync: rsync
                   sync-time: true
+                  # yamllint enable rule:line-length
 
-            - uses: ./project-src/.github/actions/distcheck/prepare
-              timeout-minutes: 30
-              if: ${{ matrix.build-dependencies-from-source }}
+            - name: Checking out Project source
+              uses: actions/checkout@v7
               with:
+                  path: project-src
+
+            - name: Build project dependencies (ATF, etc) from source
+              uses: ./project-src/.github/actions/distcheck/prepare
+              if: ${{ matrix.build-dependencies-from-source }}
+              timeout-minutes: 30
+              with:
+                  prefix: /usr/local
                   shell: freebsd {0}
 
-            - uses: ./project-src/.github/actions/distcheck/run
+            - name: Distcheck (sanitizers off)
+              uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
               with:
+                  prefix: /usr/local
+                  shell: freebsd {0}
+
+            - name: Distcheck (sanitizers on)
+              uses: ./project-src/.github/actions/distcheck/run
+              timeout-minutes: 30
+              if: ${{ inputs.run_sanitizer_build }}
+              with:
+                  prefix: /usr/local
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
                   shell: freebsd {0}
 
@@ -429,19 +462,28 @@ jobs:
             - name: Checking out Project source
               uses: actions/checkout@v7
               with:
-                  fetch-depth: 10
                   path: project-src
-                  shell: netbsd {0}
 
             - name: Build project dependencies (ATF, etc) from source
               uses: ./project-src/.github/actions/distcheck/prepare
               if: ${{ matrix.build-dependencies-from-source }}
               timeout-minutes: 30
               with:
+                  prefix: /usr/pkg
                   shell: netbsd {0}
 
             - name: Distcheck (sanitizers off)
               uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
               with:
+                  prefix: /usr/pkg
+                  shell: netbsd {0}
+
+            - name: Distcheck (sanitizers on)
+              uses: ./project-src/.github/actions/distcheck/run
+              timeout-minutes: 30
+              if: ${{ inputs.run_sanitizer_build }}
+              with:
+                  prefix: /usr/pkg
+                  sanitize: ${{ join(matrix.sanitize, ' ') }}
                   shell: netbsd {0}
