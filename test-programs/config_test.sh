@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 # shellcheck shell=dash
-# shellcheck disable=SC2046,SC2086
+# shellcheck disable=SC2046,SC2086,SC2312
 
 atf_test_case vflag
 vflag_head()
