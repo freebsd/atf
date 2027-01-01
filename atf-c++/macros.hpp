@@ -124,6 +124,12 @@
         }                                                       \
     } while (false)
 
+#define ATF_REQUIRE_NE(lhs, rhs) ATF_REQUIRE((lhs) != (rhs))
+#define ATF_REQUIRE_LT(lhs, rhs) ATF_REQUIRE((lhs) < (rhs))
+#define ATF_REQUIRE_LE(lhs, rhs) ATF_REQUIRE((lhs) <= (rhs))
+#define ATF_REQUIRE_GT(lhs, rhs) ATF_REQUIRE((lhs) > (rhs))
+#define ATF_REQUIRE_GE(lhs, rhs) ATF_REQUIRE((lhs) >= (rhs))
+
 #define ATF_CHECK_INTEQ(expected, actual)                         \
     do {                                                          \
         intmax_t _atf_expected = (expected);                      \
