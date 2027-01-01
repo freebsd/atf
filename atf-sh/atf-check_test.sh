@@ -1,27 +1,13 @@
-# Copyright (c) 2008 The NetBSD Foundation, Inc.
+# Copyright (c) 2008-2026 The NetBSD Foundation, Inc.
 # All rights reserved.
 #
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions
-# are met:
-# 1. Redistributions of source code must retain the above copyright
-#    notice, this list of conditions and the following disclaimer.
-# 2. Redistributions in binary form must reproduce the above copyright
-#    notice, this list of conditions and the following disclaimer in the
-#    documentation and/or other materials provided with the distribution.
-#
-# THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND
-# CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES,
-# INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
-# MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
-# IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS BE LIABLE FOR ANY
-# DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
-# GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
-# IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
-# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
-# IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+# SPDX-License-Identifier: BSD-2-Clause
+
+# shellcheck disable=SC2086
+# shellcheck shell=dash
+
+: "${Atf_Check=false}"
+: "${Atf_Shell=false}"
 
 # The Atf_Check and Atf-Shell variables are set by atf-sh.
 
@@ -32,12 +18,12 @@ h_pass()
     echo "Running [atf-check $*] against [${cmd}]"
 
     cat >script.sh <<EOF
-#! ${Atf_Shell}
+#!${Atf_Shell}
 ${cmd}
 EOF
     chmod +x script.sh
 
-    if ! ${Atf_Check} "${@}" ./script.sh >tmp; then
+    if ! "${Atf_Check}" "${@}" ./script.sh >tmp; then
         cat tmp
         atf_fail "atf-check failed"
     fi
@@ -50,12 +36,12 @@ h_fail()
     echo "Running [atf-check $*] against [${cmd}]"
 
     cat >script.sh <<EOF
-#! ${Atf_Shell}
+#!${Atf_Shell}
 ${cmd}
 EOF
     chmod +x script.sh
 
-    if ${Atf_Check} "${@}" ./script.sh 2>tmp; then
+    if "${Atf_Check}" "${@}" ./script.sh 2>tmp; then
         cat tmp
         atf_fail "atf-check succeeded but should fail"
     fi
@@ -104,7 +90,7 @@ sflag_exit_body()
 
     h_pass 'true' -s exit
     h_pass 'false' -s exit
-    if ${Atf_Check} -s exit -x 'kill $$'; then
+    if "${Atf_Check}" -s exit -x 'kill $$'; then
         atf_fail "Signal detected as clean exit"
     fi
 }
@@ -130,15 +116,16 @@ sflag_signal_head()
 }
 sflag_signal_body()
 {
-    ${Atf_Check} -s signal:hup -x 'kill -1 $$' || atf_fail "Signal not detected"
-    ${Atf_Check} -s signal:sighup -x 'kill -1 $$' || atf_fail "Signal not" \
-        "detected"
-    ${Atf_Check} -s signal:1 -x 'kill -1 $$' || atf_fail "Signal not detected"
-    ${Atf_Check} -s signal -x 'kill -1 $$' || atf_fail "Signal not detected"
+    "${Atf_Check}" -s signal:hup -x 'kill -1 $$' || \
+        atf_fail "Signal not detected"
+    "${Atf_Check}" -s signal:sighup -x 'kill -1 $$' || \
+        atf_fail "Signal not detected"
+    "${Atf_Check}" -s signal:1 -x 'kill -1 $$' || atf_fail "Signal not detected"
+    "${Atf_Check}" -s signal -x 'kill -1 $$' || atf_fail "Signal not detected"
 
-    ${Atf_Check} -s not-signal:kill -x 'kill -9 $$' && \
+    "${Atf_Check}" -s not-signal:kill -x 'kill -9 $$' && \
         atf_fail "not-signal:kill matched kill -9"
-    ${Atf_Check} -s not-signal:kill -x 'kill -1 $$' || \
+    "${Atf_Check}" -s not-signal:kill -x 'kill -1 $$' || \
         atf_fail "not-signal:kill did not match kill -1"
 
     h_fail 'true' -s signal

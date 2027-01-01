@@ -3,6 +3,8 @@
 #
 # SPDX-License-Identifier: BSD-2-Clause
 
+# shellcheck shell=dash
+
 atf_test_case atf_require_kmod_basic
 atf_require_kmod_basic_head()
 {
@@ -11,6 +13,7 @@ atf_require_kmod_basic_head()
 }
 atf_require_kmod_basic_body()
 {
+    # shellcheck disable=SC2329
     kldstat() {
         true
     }
@@ -26,6 +29,7 @@ atf_require_kmod_skip_head()
 }
 atf_require_kmod_skip_body()
 {
+    # shellcheck disable=SC2329
     kldstat() {
         false
     }

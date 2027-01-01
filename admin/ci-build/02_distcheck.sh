@@ -17,12 +17,16 @@ set -eux
 : "${CXX=c++}"
 : "${EXTRA_DISTCHECK_CONFIGURE_ARGS=}"
 
-if [ "$(uname -s)" = Darwin ]; then
-    script_dir="$(realpath "$(dirname -- "$0")")"
+case "$(uname -s)" in
+Darwin)
+    script_dir="$(realpath "${0%/*}")"
     LSAN_OPTIONS="${LSAN_OPTIONS:+${LSAN_OPTIONS}:}"
     LSAN_OPTIONS="${LSAN_OPTIONS}suppressions=${script_dir}/lsan-macos.supp"
     export LSAN_OPTIONS="${LSAN_OPTIONS}:print_suppressions=0"
-fi
+    ;;
+*)
+    ;;
+esac
 
 NPROC=$(nproc 2>/dev/null || getconf NPROCESSORS_ONLN 2>/dev/null || echo 1)
 
@@ -38,6 +42,7 @@ if [ -n "${EXTRA_DISTCHECK_CONFIGURE_ARGS:-}" ]; then
     f="${f} ${EXTRA_DISTCHECK_CONFIGURE_ARGS}"
 fi
 
+# shellcheck disable=SC2312
 kyua_conf="$(realpath "$(mktemp kyuaconf-XXXXXXXX)")"
 trap 'rm -f "${kyua_conf}"' EXIT INT TERM
 
@@ -49,8 +54,9 @@ syntax(2)
 unprivileged_user = 'nobody'
 EOF
 
+sudo=
 if [ "${AS_ROOT}" = yes ]; then
-    sudo="sudo -H"
+    sudo="sudo -EH"
 fi
 ${sudo} env PATH="${PATH}" make distcheck -j"${NPROC}" \
     CODE_COVERAGE_OUTPUT_DIR="${CODE_COVERAGE_OUTPUT_DIR}" \
