@@ -1,27 +1,10 @@
-# Copyright (c) 2007 The NetBSD Foundation, Inc.
+# Copyright (c) 2007-2026 The NetBSD Foundation, Inc.
 # All rights reserved.
 #
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions
-# are met:
-# 1. Redistributions of source code must retain the above copyright
-#    notice, this list of conditions and the following disclaimer.
-# 2. Redistributions in binary form must reproduce the above copyright
-#    notice, this list of conditions and the following disclaimer in the
-#    documentation and/or other materials provided with the distribution.
-#
-# THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND
-# CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES,
-# INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
-# MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
-# IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS BE LIABLE FOR ANY
-# DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
-# GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
-# IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
-# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
-# IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+# SPDX-License-Identifier: BSD-2-Clause
+
+# shellcheck shell=dash
+# shellcheck disable=SC1091,SC2016,SC2034
 
 # -------------------------------------------------------------------------
 # Helper tests for "t_atf_check".
@@ -210,8 +193,8 @@ config_get_head()
 }
 config_get_body()
 {
-    if atf_config_has ${TEST_VARIABLE}; then
-        echo "${TEST_VARIABLE} = $(atf_config_get ${TEST_VARIABLE})"
+    if atf_config_has "${TEST_VARIABLE}"; then
+        echo "${TEST_VARIABLE} = $(atf_config_get "${TEST_VARIABLE}")"
     fi
 }
 
@@ -222,7 +205,7 @@ config_has_head()
 }
 config_has_body()
 {
-    if atf_config_has ${TEST_VARIABLE}; then
+    if atf_config_has "${TEST_VARIABLE}"; then
         echo "${TEST_VARIABLE} found"
     else
         echo "${TEST_VARIABLE} not found"
@@ -350,7 +333,7 @@ atf_init_test_cases()
     atf_add_test_case tc_missing_body
 
     # Add helper tests for t_tp.
-    [ -f $(atf_get_srcdir)/subrs ] && . $(atf_get_srcdir)/subrs
+    [ -f "$(atf_get_srcdir)/subrs" ] && . "$(atf_get_srcdir)/subrs"
     atf_add_test_case tp_srcdir
 }
 

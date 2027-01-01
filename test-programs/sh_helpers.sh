@@ -1,27 +1,9 @@
-# Copyright (c) 2007 The NetBSD Foundation, Inc.
+# Copyright (c) 2007-2026 The NetBSD Foundation, Inc.
 # All rights reserved.
 #
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions
-# are met:
-# 1. Redistributions of source code must retain the above copyright
-#    notice, this list of conditions and the following disclaimer.
-# 2. Redistributions in binary form must reproduce the above copyright
-#    notice, this list of conditions and the following disclaimer in the
-#    documentation and/or other materials provided with the distribution.
-#
-# THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND
-# CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES,
-# INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
-# MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
-# IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS BE LIABLE FOR ANY
-# DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
-# GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
-# IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
-# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
-# IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+# SPDX-License-Identifier: BSD-2-Clause
+
+# shellcheck shell=dash
 
 # -------------------------------------------------------------------------
 # Helper tests for "t_cleanup".
@@ -34,12 +16,12 @@ cleanup_pass_head()
 }
 cleanup_pass_body()
 {
-    touch $(atf_config_get tmpfile)
+    touch "$(atf_config_get tmpfile)"
 }
 cleanup_pass_cleanup()
 {
-    if [ $(atf_config_get cleanup no) = yes ]; then
-        rm $(atf_config_get tmpfile)
+    if [ "$(atf_config_get cleanup no)" = yes ]; then
+        rm "$(atf_config_get tmpfile)"
     fi
 }
 
@@ -50,13 +32,13 @@ cleanup_fail_head()
 }
 cleanup_fail_body()
 {
-    touch $(atf_config_get tmpfile)
+    touch "$(atf_config_get tmpfile)"
     atf_fail "On purpose"
 }
 cleanup_fail_cleanup()
 {
-    if [ $(atf_config_get cleanup no) = yes ]; then
-        rm $(atf_config_get tmpfile)
+    if [ "$(atf_config_get cleanup no)" = yes ]; then
+        rm "$(atf_config_get tmpfile)"
     fi
 }
 
@@ -67,13 +49,13 @@ cleanup_skip_head()
 }
 cleanup_skip_body()
 {
-    touch $(atf_config_get tmpfile)
+    touch "$(atf_config_get tmpfile)"
     atf_skip "On purpose"
 }
 cleanup_skip_cleanup()
 {
-    if [ $(atf_config_get cleanup no) = yes ]; then
-        rm $(atf_config_get tmpfile)
+    if [ "$(atf_config_get cleanup no)" = yes ]; then
+        rm "$(atf_config_get tmpfile)"
     fi
 }
 
@@ -98,13 +80,13 @@ cleanup_sigterm_head()
 }
 cleanup_sigterm_body()
 {
-    touch $(atf_config_get tmpfile)
+    touch "$(atf_config_get tmpfile)"
     kill $$
-    touch $(atf_config_get tmpfile).no
+    touch "$(atf_config_get tmpfile).no"
 }
 cleanup_sigterm_cleanup()
 {
-    rm $(atf_config_get tmpfile)
+    rm "$(atf_config_get tmpfile)"
 }
 
 # -------------------------------------------------------------------------

@@ -1,27 +1,10 @@
-# Copyright (c) 2008 The NetBSD Foundation, Inc.
+# Copyright (c) 2008-2026 The NetBSD Foundation, Inc.
 # All rights reserved.
 #
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions
-# are met:
-# 1. Redistributions of source code must retain the above copyright
-#    notice, this list of conditions and the following disclaimer.
-# 2. Redistributions in binary form must reproduce the above copyright
-#    notice, this list of conditions and the following disclaimer in the
-#    documentation and/or other materials provided with the distribution.
-#
-# THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND
-# CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES,
-# INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
-# MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
-# IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS BE LIABLE FOR ANY
-# DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
-# GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
-# IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
-# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
-# IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+# SPDX-License-Identifier: BSD-2-Clause
+
+# shellcheck shell=dash
+# shellcheck disable=SC2086
 
 # The following tests assume that the atfc++.pc file is installed in a
 # directory that is known by pkg-config.  Otherwise they will fail,
@@ -39,7 +22,7 @@ require_pc()
 
 check_version()
 {
-    ver1=$($(atf_get_srcdir)/detail/version_helper)
+    ver1="$("$(atf_get_srcdir)/detail/version_helper")"
     echo "Version reported by builtin PACKAGE_VERSION: ${ver1}"
 
     atf_check -s eq:0 -o save:stdout -e empty pkg-config --modversion "${1}"
@@ -75,7 +58,7 @@ build_body()
 
     atf_check -s eq:0 -o save:stdout -e empty \
               pkg-config --variable=cxx atf-c++
-    cxx=$(cat stdout)
+    cxx="$(cat stdout)"
     echo "Compiler is: ${cxx}"
     atf_require_prog ${cxx}
 
@@ -98,7 +81,7 @@ ATF_INIT_TEST_CASES(tcs) {
 EOF
 
     atf_check -s eq:0 -o save:stdout -e empty pkg-config --cflags atf-c++
-    cxxflags=$(cat stdout)
+    cxxflags="$(cat stdout)"
     echo "CXXFLAGS are: ${cxxflags}"
 
     atf_check -s eq:0 -o save:stdout -e empty \
@@ -110,14 +93,14 @@ EOF
     echo "LDFLAGS are: ${ldflags}"
     echo "LIBS are: ${libs}"
 
-    atf_check -s eq:0 -o empty -e empty ${cxx} ${cxxflags} -o tp.o -c tp.cpp
-    atf_check -s eq:0 -o empty -e empty ${cxx} ${ldflags} -o tp tp.o ${libs}
+    atf_check -s eq:0 -o empty -e empty "${cxx}" ${cxxflags} -o tp.o -c tp.cpp
+    atf_check -s eq:0 -o empty -e empty "${cxx}" ${ldflags} -o tp tp.o ${libs}
 
     libpath=
     for f in ${ldflags}; do
         case ${f} in
             -L*)
-                dir=$(echo ${f} | sed -e 's,^-L,,')
+                dir="$(echo "${f}" | sed -e 's,^-L,,')"
                 if [ -z "${libpath}" ]; then
                     libpath="${dir}"
                 else
