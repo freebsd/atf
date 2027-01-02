@@ -19,15 +19,28 @@ error() {
 
 usage() {
     cat <<EOF
-usage: ${0##*/} [-b builddir] [-s srcdir]
+usage: ${0##*/} [-iIv] [-b builddir] [-s srcdir] file ...
 
 -b builddir     Directory where build artifacts are located.
                 Setting this properly avoids false positives with missing
                 cross-references.
 
+-i              Ignore missing cross-referenced manpages.
+
+-I              Do not ignore missing cross-referenced manpages.
+
 -s srcdir       Directory where source files are located.
                 Setting this properly avoids false positives with missing
                 cross-references.
+
+-v              Increase verbosity. Can be specified multiple times.
+
+-w level        Warning level to pass to the mandoc command.
+
+OS-specific defaults:
+* FreeBSD: "-I -w all"
+* Other: "-i -w warning"
+
 EOF
     exit 1
 }
@@ -38,10 +51,12 @@ fi
 
 builddir=.
 srcdir=.
+verbosity=0
+
 case "$(uname)" in
 FreeBSD)
-    ignore_missing_manpages=false
-    wlevel=base
+    ignore_missing_manpages=0
+    wlevel=all
     ;;
 *)
     # mandoc dumps out lots of false positives when not run on FreeBSD.
@@ -50,27 +65,27 @@ FreeBSD)
     # or when the package isn't installed to the base system as well on
     # FreeBSD, but detecting/handling these scenarios aren't worth the
     # complexity.
-    ignore_missing_manpages=true
+    ignore_missing_manpages=1
     wlevel=warning
     ;;
 esac
 
-while getopts b:iIs:w: optch; do
+while getopts b:iIs:w:v optch; do
     case "${optch}" in
-    b)
-        builddir="${OPTARG}"
-        ;;
     i)
-        ignore_missing_manpages=true
+        ignore_missing_manpages=1
         ;;
     I)
-        ignore_missing_manpages=false
+        ignore_missing_manpages=0
         ;;
     s)
         srcdir="${OPTARG}"
         ;;
     w)
         wlevel="${OPTARG}"
+        ;;
+    v)
+        : $(( verbosity += 1 ))
         ;;
     *)
         usage
@@ -93,12 +108,17 @@ for file in "$@"; do
 
     "${MANDOC}" -Tlint ${wlevel:+-W "${wlevel}"} "${file}" > \
         "${lint_output_raw}"
+    if [ "${verbosity}" -gt 0 ]; then
+        cat "${lint_output_raw}"
+    fi
     rc=$?
-    if [ "${rc}" -eq 1 ] || [ "${rc}" -eq 2 ] &&
-        ! ${ignore_missing_manpages}; then
-        awk '! /referenced manual not found: Xr /' \
-            "${lint_output_raw}" > \
-            "${lint_output_filtered}"
+    # Despite what the manpage says, mandoc will exit with `0` if certain
+    # issues are reported, e.g., "Consider using OS macro ..". The output must
+    # be filtered in that case as well.
+    if [ "${rc}" -lt 2 ]; then
+        awk -vIGNORE_MISSING="${ignore_missing_manpages}" \
+            -f "${srcdir}/admin/check-style-mandoc-filter.awk" \
+            "${lint_output_raw}" > "${lint_output_filtered}"
         lint_output="${lint_output_filtered}"
     else
         lint_output="${lint_output_raw}"
@@ -106,6 +126,7 @@ for file in "$@"; do
     printf "%s: %s - " "${0##*/}" "${file}"
     if [ -s "${lint_output}" ]; then
         echo "NOT OK"
+        cat "${lint_output}"
         exit_code=1
     else
         echo "OK"
